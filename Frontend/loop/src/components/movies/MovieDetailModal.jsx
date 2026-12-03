@@ -16,7 +16,7 @@ function DetailRow({ label, value }) {
   return (
     <div>
       <dt className="text-xs uppercase tracking-widest text-muted">{label}</dt>
-      <dd className="mt-1 text-sm text-foreground">{value}</dd>
+      <dd className="mt-1 text-sm text-foreground">{value || "-"}</dd>
     </div>
   );
 }
@@ -27,10 +27,11 @@ export default function MovieDetailModal() {
   const { has, toggle } = useWatchlist();
   const panelRef = useRef(null);
   const [tab, setTab] = useState(TABS[0]);
-  const [previewState, setPreviewState] = useState("idle");
+  const [notice, setNotice] = useState(false);
 
   const isOpen = Boolean(selectedMovie);
   const movieId = selectedMovie?.id;
+  const saved = selectedMovie ? has(selectedMovie.id) : false;
 
   const similar = useMemo(
     () => (selectedMovie ? getSimilarMovies(selectedMovie, movies) : []),
@@ -39,7 +40,7 @@ export default function MovieDetailModal() {
 
   useEffect(() => {
     setTab(TABS[0]);
-    setPreviewState("idle");
+    setNotice(false);
     panelRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   }, [movieId]);
 
@@ -55,10 +56,6 @@ export default function MovieDetailModal() {
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [isOpen, closeMovie]);
-
-  const handlePlay = () => {
-    setPreviewState(selectedMovie.previewUrl ? "playing" : "missing");
-  };
 
   return createPortal(
     <AnimatePresence>
@@ -92,36 +89,24 @@ export default function MovieDetailModal() {
             </div>
 
             <div className="relative aspect-video w-full bg-black">
-              {previewState === "playing" ? (
-                <video
-                  src={selectedMovie.previewUrl}
-                  controls
-                  autoPlay
-                  onEnded={() => setPreviewState("idle")}
-                  className="h-full w-full"
-                />
-              ) : (
-                <>
-                  <SmartImage
-                    key={selectedMovie.id}
-                    src={selectedMovie.banner}
-                    alt={selectedMovie.title}
-                  />
-                  <div className="absolute inset-0 bg-linear-to-t from-background via-transparent to-transparent" />
-                </>
-              )}
+              <SmartImage
+                key={selectedMovie.id}
+                src={selectedMovie.banner}
+                alt={selectedMovie.title}
+              />
+              <div className="absolute inset-0 bg-linear-to-t from-background via-transparent to-transparent" />
             </div>
 
-            <div
-              className={`relative px-5 pb-8 sm:px-8 ${previewState === "playing" ? "pt-5" : "-mt-24"}`}
-            >
+            <div className="relative -mt-24 px-5 pb-8 sm:px-8">
               <h2 className="text-3xl font-black uppercase tracking-tight sm:text-4xl">
                 {selectedMovie.title}
               </h2>
               <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold">
-                <span className="text-primary">
-                  IMDb {selectedMovie.rating}
-                </span>
+                {selectedMovie.rating > 0 && (
+                  <span className="text-primary">
+                    IMDb {selectedMovie.rating}
+                  </span>
+                )}
                 <span>{getHeroMeta(selectedMovie)}</span>
               </div>
               <p className="mt-2 text-sm text-muted">
@@ -132,11 +117,11 @@ export default function MovieDetailModal() {
                 <motion.button
                   whileHover={{ scale: 1.04 }}
                   whileTap={{ scale: 0.96 }}
-                  onClick={handlePlay}
-                  className="flex items-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-background"
+                  onClick={() => setNotice(true)}
+                  className="flex items-center gap-2 rounded-lg bg-primary px-8 py-3 font-semibold text-background"
                 >
                   <Play size={18} fill="currentColor" />
-                  Play 20s Preview
+                  Play
                 </motion.button>
                 <motion.button
                   whileHover={{ scale: 1.08 }}
@@ -145,17 +130,13 @@ export default function MovieDetailModal() {
                   aria-label="Toggle watchlist"
                   className="grid h-12 w-12 place-items-center rounded-lg border border-line bg-card text-foreground"
                 >
-                  {has(selectedMovie.id) ? (
-                    <Check size={20} />
-                  ) : (
-                    <Plus size={20} />
-                  )}
+                  {saved ? <Check size={20} /> : <Plus size={20} />}
                 </motion.button>
               </div>
 
-              {previewState === "missing" && (
+              {notice && (
                 <p className="mt-3 text-sm text-muted">
-                  The preview clip for this title is not available yet.
+                  Playback is not available yet.
                 </p>
               )}
 
@@ -179,7 +160,7 @@ export default function MovieDetailModal() {
                 ))}
               </div>
 
-              <div className="mt-5">
+     <div className="mt-5">
                 {tab === "More Like This" ? (
                   similar.length ? (
                     <MovieGrid

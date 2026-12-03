@@ -40,14 +40,14 @@ export default function HomePage() {
     );
   }
 
-  if (error) {
-    return (
-      <div className="grid h-screen place-items-center text-muted">
-        Could not load movies. Please try again.
-      </div>
-    );
-  }
-
+ 
+ if (error) {
+   return (
+     <div className="grid h-screen place-items-center text-muted">
+       Could not load movies. Please try again.
+     </div>
+   );
+ }
   return (
     <main>
       <HeroBanner movies={sections.featured} />
@@ -58,7 +58,9 @@ export default function HomePage() {
           topTen
           viewAllTo={collectionPath("trending")}
         />
-        <MovieCarousel
+
+
+    <MovieCarousel
           title="Recently Added"
           movies={sections.recent}
           viewAllTo={collectionPath("recently-added")}
@@ -67,8 +69,8 @@ export default function HomePage() {
           title="Recommended For You"
           movies={sections.recommended}
           viewAllTo={collectionPath("recommended")}
-        />
-        {sections.genres.map((collection) => (
+        /> 
+{sections.genres.map((collection) => (
           <MovieCarousel
             key={collection.genre}
             title={`Best of ${collection.genre}`}

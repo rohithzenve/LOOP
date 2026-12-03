@@ -4,8 +4,8 @@ import MovieDetailModal from "../movies/MovieDetailModal";
 
 export default function AppLayout() {
   return (
-    <div className="min-h-screen pb-28">
-      <span className="pointer-events-none fixed left-6 top-5 z-30 text-2xl font-black tracking-[0.3em] text-primary md:left-14">
+    <div className="relative min-h-screen pb-28">
+      <span className="pointer-events-none absolute left-6 top-5 z-30 text-2xl font-black tracking-[0.3em] text-primary md:left-14">
         LOOP
       </span>
       <Outlet />

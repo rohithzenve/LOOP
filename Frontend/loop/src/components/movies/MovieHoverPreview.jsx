@@ -27,7 +27,10 @@ export default function MovieHoverPreview({
       onMouseLeave={onLeave}
       className="fixed z-[60] overflow-hidden rounded-2xl bg-card shadow-2xl shadow-black/60 ring-1 ring-primary/40"
     >
-      <button onClick={onSelect} className="relative block aspect-video w-full">
+      <button
+        onClick={onSelect}
+        className="relative block aspect-video w-full overflow-hidden"
+      >
         <SmartImage src={movie.banner} alt={movie.title} />
         <div className="absolute inset-0 bg-linear-to-t from-card via-card/10 to-transparent" />
         <h3 className="absolute inset-x-4 bottom-3 truncate text-left text-lg font-black uppercase tracking-wide text-foreground">
@@ -41,7 +44,7 @@ export default function MovieHoverPreview({
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.92 }}
             onClick={onSelect}
-            aria-label="Play preview"
+            aria-label="Play"
             className="grid h-10 w-10 place-items-center rounded-full bg-primary text-background"
           >
             <Play size={18} fill="currentColor" />
@@ -67,15 +70,19 @@ export default function MovieHoverPreview({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="flex items-center gap-1 font-bold text-primary">
-            <Star size={12} fill="currentColor" />
-            {movie.rating}
-          </span>
+          {movie.rating > 0 && (
+            <span className="flex items-center gap-1 font-bold text-primary">
+              <Star size={12} fill="currentColor" />
+              {movie.rating}
+            </span>
+          )}
           <span className="rounded border border-foreground/40 px-1.5 py-px font-semibold text-foreground">
             {movie.certificate}
           </span>
-          <span className="text-muted">{movie.year}</span>
-          <span className="text-muted">{movie.duration}</span>
+          {movie.year && <span className="text-muted">{movie.year}</span>}
+          {movie.duration && (
+            <span className="text-muted">{movie.duration}</span>
+          )}
         </div>
 
         <p className="text-xs font-medium text-foreground">

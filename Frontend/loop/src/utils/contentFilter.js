@@ -5,7 +5,7 @@ export const isAllowedForProfile = (item, profile) => {
   if (profile.isKids) {
     return item.kids === true && item.certificate === CERTIFICATES.U;
   }
-  const minAge = CERTIFICATE_MIN_AGE[item.certificate] ?? 18;
+  const minAge = item.minAge ?? CERTIFICATE_MIN_AGE[item.certificate] ?? 18;
   return profile.age >= minAge;
 };
 

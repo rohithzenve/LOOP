@@ -68,9 +68,11 @@ export default function HeroBanner({ movies }) {
           <h1 className="text-4xl font-black uppercase tracking-tight md:text-6xl">
             {movie.title}
           </h1>
-          <p className="mt-3 text-sm font-semibold text-accent">
-            IMDb {movie.rating}
-          </p>
+          {movie.rating > 0 && (
+            <p className="mt-3 text-sm font-semibold text-accent">
+              IMDb {movie.rating}
+            </p>
+          )}
           <p className="mt-2 text-sm font-semibold md:text-base">
             {getHeroMeta(movie)}
           </p>
@@ -93,10 +95,10 @@ export default function HeroBanner({ movies }) {
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.96 }}
               onClick={stop(() => openMovie(movie))}
-              className="flex items-center gap-2 rounded-lg bg-primary px-7 py-3.5 font-semibold text-background"
+              className="flex items-center gap-2 rounded-lg bg-primary px-8 py-3.5 font-semibold text-background"
             >
               <Play size={18} fill="currentColor" />
-              Watch Preview
+              Play
             </motion.button>
             <motion.button
               whileHover={{ scale: 1.08 }}

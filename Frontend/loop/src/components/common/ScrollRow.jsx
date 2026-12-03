@@ -43,7 +43,7 @@ export default function ScrollRow({ children, itemCount }) {
       <div
         ref={rowRef}
         onScroll={updateEdge}
-        className="no-scrollbar flex snap-x gap-3 overflow-x-auto scroll-smooth px-6 py-2 md:px-14"
+        className="no-scrollbar flex snap-x scroll-px-6 gap-4 overflow-x-auto scroll-smooth px-6 py-2 md:scroll-px-14 md:px-14"
       >
         {children}
       </div>

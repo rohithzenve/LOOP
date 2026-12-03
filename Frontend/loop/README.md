@@ -1,7 +1,7 @@
 # LOOP - OTT Movie Discovery Platform (Frontend)
 
 React + Tailwind frontend for LOOP, a Hotstar-style movie discovery platform.
-This document covers what is built, how the frontend talks to the backend, and what the backend team needs to provide.
+This document explains what is built, how the frontend talks to the backend, and what the backend team needs to provide.
 
 ## 1. Tech Stack
 
@@ -29,39 +29,45 @@ VITE_ASSET_BASE_URL=http://localhost:8080
 VITE_USE_MOCK=true
 ```
 
-| Variable              | Purpose                                                                   |
-| --------------------- | ------------------------------------------------------------------------- |
-| `VITE_API_BASE_URL`   | Base URL of the Spring Boot REST API                                      |
-| `VITE_ASSET_BASE_URL` | Base URL used when the API returns image/video paths instead of full URLs |
-| `VITE_USE_MOCK`       | `true` = use local mock data, `false` = call the real backend             |
+| Variable              | Purpose                                                                                |
+| --------------------- | -------------------------------------------------------------------------------------- |
+| `VITE_API_BASE_URL`   | Base URL of the Spring Boot REST API                                                   |
+| `VITE_ASSET_BASE_URL` | Base URL added in front of image paths when the API returns paths instead of full URLs |
+| `VITE_USE_MOCK`       | `true` = use local mock data, `false` = call the real backend                          |
 
 To connect to the real backend, set `VITE_USE_MOCK=false` and restart `npm run dev`.
 
 ## 3. What Is Built
 
-- Dark Luxury Gold theme (default) and Light Cream Bronze theme, saved in `localStorage`.
-- Floating bottom dock navigation (always visible) with theme toggle and profile switcher.
+- Dark Luxury Gold theme (default) and Light Cream Bronze theme. The selected theme is saved in `localStorage`.
+- Floating bottom navigation dock (always visible) with theme toggle and profile switcher. Menu items change by profile role.
 - Profiles with age-based content rules (see section 6).
-- Home page: hero banner (auto-changes every 6 seconds, click opens details), Trending Now, Recently Added, Recommended For You and genre rows.
-- Each row shows 12 titles, a "Show more" tile expands it to 35, "View All" opens `/browse/:collection` with the full grid.
-- Movie card with hover preview popup (background blurs while it is open).
-- Movie detail modal: banner, 20 second preview player, More Like This, Details tab.
-- Skeleton loading for hero, rows and cards, plus a title placeholder while a poster is loading.
-- Watchlist (stored per profile in `localStorage` for now).
+- Home page:
+  - Hero banner that changes every 6 seconds (pauses on hover). Clicking it opens the details modal. Thumbnails (dots on mobile) switch the title.
+  - Rows: Trending Now, Recently Added, Recommended For You and genre rows.
+  - Each row shows 12 titles. A "Show more" tile expands it to 35. "View All" opens `/browse/:collection` with the full grid (maximum 6 columns).
+- Movie card (poster only). Hovering shows a popup with banner, Play, Watchlist and Details buttons, rating, certificate, year, duration, genres and description. The background dims and blurs slightly while the popup is open.
+- Movie detail modal: banner, Play button (placeholder, no video playback yet), watchlist button, More Like This tab and Details tab. Scrolls without a visible scrollbar.
+- Skeleton loading for the hero, rows and cards. While a poster or banner is loading (or fails), the card shows the movie title as a placeholder.
+- Watchlist, stored per profile in `localStorage` for now.
 
-Not built yet: Movies, Web Series, TV Shows, Categories, Search and Watchlist pages (placeholders exist), authentication screens, and real backend integration.
+There is no video in this project. Only poster and banner images are used.
+
+Not built yet: Movies, Web Series, TV Shows, Categories, Search and Watchlist pages (placeholder pages exist), authentication screens, real backend integration.
 
 ## 4. Project Structure
 
 ```
 loop/
-├── public/                  static files (posters, banners, previews for mock mode)
+├── public/                  static files used in mock mode (posters, banners)
 ├── .env / .env.example
 └── src/
     ├── api/
     │   ├── config.js        the only place with backend URLs
     │   ├── client.js        axios instance
     │   ├── endpoints.js     all endpoint paths
+    │   ├── mappers/
+    │   │   └── movieMapper.js   converts API data to the shape the UI uses
     │   └── services/
     │       └── movieService.js
     ├── components/
@@ -89,15 +95,16 @@ Only `src/api/config.js` (values come from `.env`). If the backend URL changes, 
 
 ### 5.2 Files the backend team should read
 
-| File                               | Why                                         |
-| ---------------------------------- | ------------------------------------------- |
-| `src/api/config.js`                | Base URL and asset URL handling             |
-| `src/api/endpoints.js`             | Every endpoint path the frontend calls      |
-| `src/api/services/movieService.js` | How responses are consumed                  |
-| `src/data/mockMovies.js`           | Sample of the exact movie object shape      |
-| `src/constants/certificates.js`    | Allowed certificate values and minimum ages |
-| `src/utils/contentFilter.js`       | Age and kids filtering rules                |
-| `src/utils/assetUrl.js`            | How image and video paths are resolved      |
+| File                               | Why                                                      |
+| ---------------------------------- | -------------------------------------------------------- |
+| `src/api/config.js`                | Base URL and asset URL handling                          |
+| `src/api/endpoints.js`             | Every endpoint path the frontend calls                   |
+| `src/api/services/movieService.js` | How responses are consumed                               |
+| `src/api/mappers/movieMapper.js`   | Exactly which fields are read and how they are converted |
+| `src/data/mockMovies.js`           | Sample of the movie object shape                         |
+| `src/constants/certificates.js`    | Allowed certificate values and minimum ages              |
+| `src/utils/contentFilter.js`       | Age and kids filtering rules                             |
+| `src/utils/assetUrl.js`            | How image paths are resolved                             |
 
 ### 5.3 Endpoints used by the frontend
 
@@ -107,11 +114,13 @@ Only `src/api/config.js` (values come from `.env`). If the backend URL changes, 
 | GET    | `/movies/{id}`                  | Single title                 | Defined, not used yet               |
 | GET    | `/movies/search`                | Search                       | Defined, not used yet               |
 | GET    | `/movies/trending`              | Trending                     | Defined, not used yet               |
-| POST   | `/auth/login`, `/auth/register` | Authentication               | Defined, handled by the auth module |
+| POST   | `/auth/login`, `/auth/register` | Authentication               | Defined, belongs to the auth module |
+
+The home page builds Trending, Recently Added, Recommended and genre rows from the single `GET /movies` list (sorted by `rating` and `addedAt`). The backend only needs to return the full list.
 
 ### 5.4 `GET /movies` response
 
-Return a plain JSON array (not wrapped in another object). If the backend wraps it, tell the frontend team and only `movieService.js` will change.
+Return a JSON array. A Spring page object with a `content` array is also accepted.
 
 ```json
 [
@@ -120,6 +129,7 @@ Return a plain JSON array (not wrapped in another object). If the backend wraps 
     "title": "Mayookha",
     "type": "movie",
     "certificate": "U/A",
+    "minAge": 13,
     "kids": false,
     "year": 2026,
     "duration": "2h 2m",
@@ -131,99 +141,110 @@ Return a plain JSON array (not wrapped in another object). If the backend wraps 
     "description": "Short synopsis of the title.",
     "poster": "/uploads/posters/mayookha.jpg",
     "banner": "/uploads/banners/mayookha.jpg",
-    "previewUrl": "/uploads/previews/mayookha.mp4",
     "trending": true,
     "addedAt": "2026-11-20"
   }
 ]
 ```
 
-| Field         | Type     | Rules                                                                   |
-| ------------- | -------- | ----------------------------------------------------------------------- |
-| `id`          | string   | Unique                                                                  |
-| `title`       | string   |                                                                         |
-| `type`        | string   | `movie`, `series` or `show`                                             |
-| `certificate` | string   | Exactly one of `U`, `U/A`, `A`, `R`                                     |
-| `kids`        | boolean  | `true` only for kids content (cartoons, kids shows)                     |
-| `year`        | number   | Release year                                                            |
-| `duration`    | string   | Movies like `2h 2m`, series and shows like `8 Episodes`                 |
-| `genres`      | string[] | At least one. Genre rows and More Like This are built from this         |
-| `languages`   | string[] | At least one                                                            |
-| `rating`      | number   | IMDb style, one decimal                                                 |
-| `director`    | string   |                                                                         |
-| `cast`        | string[] |                                                                         |
-| `description` | string   | Keep it to 2 or 3 lines                                                 |
-| `poster`      | string   | Image URL or path, see 5.5                                              |
-| `banner`      | string   | Image URL or path, see 5.5                                              |
-| `previewUrl`  | string   | Video URL or path of the ~20 second clip. Empty string if there is none |
-| `trending`    | boolean  | Used for Trending Now and the hero                                      |
-| `addedAt`     | string   | `YYYY-MM-DD`, used for Recently Added                                   |
+| Field         | Type     | Rules                                                                                            |
+| ------------- | -------- | ------------------------------------------------------------------------------------------------ |
+| `id`          | string   | Unique                                                                                           |
+| `title`       | string   |                                                                                                  |
+| `type`        | string   | `movie`, `series` or `show`                                                                      |
+| `certificate` | string   | One of `U`, `U/A`, `A`, `R`. Unknown values are treated as `A` (the strictest)                   |
+| `minAge`      | number   | Optional. Overrides the default minimum age of the certificate (for example `U/A 16+` gives 16)  |
+| `kids`        | boolean  | `true` only for kids content (cartoons, kids shows)                                              |
+| `year`        | number   | Release year                                                                                     |
+| `duration`    | string   | Movies like `2h 2m`, series and shows like `8 Episodes`. ISO 8601 (`PT2H18M1S`) is also accepted |
+| `genres`      | string[] | At least one. Genre rows and More Like This are built from this                                  |
+| `languages`   | string[] | At least one                                                                                     |
+| `rating`      | number   | IMDb style, one decimal. Use `0` or omit if unknown (the rating is then hidden)                  |
+| `director`    | string   |                                                                                                  |
+| `cast`        | string[] |                                                                                                  |
+| `description` | string   | Keep it to 2 or 3 lines                                                                          |
+| `poster`      | string   | Image URL or path, see 5.5                                                                       |
+| `banner`      | string   | Image URL or path, see 5.5                                                                       |
+| `trending`    | boolean  | Used for Trending Now and the hero                                                               |
+| `addedAt`     | string   | `YYYY-MM-DD`, used for Recently Added                                                            |
 
-The frontend currently builds Trending, Recently Added, Recommended and genre rows from this single list (sorting by `rating` and `addedAt`). Backend only needs to return the full list.
+### 5.4.1 Accepted crawler shape
 
-### 5.5 Images and video (stored in DB)
+The frontend also accepts the crawler format. The conversion is done in `src/api/mappers/movieMapper.js`.
 
-`poster`, `banner` and `previewUrl` can be either:
+| Crawler field                        | Frontend field          | Notes                                                                                      |
+| ------------------------------------ | ----------------------- | ------------------------------------------------------------------------------------------ |
+| `thumbnail_url`                      | `poster`                | Portrait 2:3 image                                                                         |
+| `banner_url`                         | `banner`                | Landscape 16:9 image. Falls back to the poster if missing, so please send a separate image |
+| `content_type`                       | `type`                  | `movie`, `series` or `show`                                                                |
+| `age_rating` (for example `U/A 13+`) | `certificate`, `minAge` | `minAge` is used for the age filter                                                        |
+| `duration` (for example `PT2H18M1S`) | `duration`              | Shown as `2h 18m`                                                                          |
+| `genres`, `language`                 | `genres`, `languages`   | Comma separated strings are split                                                          |
+| `year`                               | `year`                  | String or number                                                                           |
+| `url`                                | `id`                    | Used only when `id` is missing                                                             |
+| `raw_ld_json.uploadDate`             | `addedAt`               | Used only when `addedAt` is missing                                                        |
+
+Fields the crawler does not provide and the backend should add: `rating`, `trending`, `kids`.
+
+If `kids` is missing, a title is treated as kids content when its certificate is `U` and one of its genres is Kids, Cartoon, Animation or Children.
+
+`platform`, `url`, `crawled_at` and `raw_ld_json` are crawler metadata. The frontend ignores them, so they can be removed from the API response.
+
+### 5.5 Images (stored in DB)
+
+`poster` and `banner` can be either:
 
 - a full URL, for example `https://cdn.example.com/posters/a.jpg`, or
 - a path, for example `/uploads/posters/a.jpg`. The frontend adds `VITE_ASSET_BASE_URL` in front of it.
 
-Image guidelines:
+| Image    | Ratio      | Recommended size | Used in                                                                           |
+| -------- | ---------- | ---------------- | --------------------------------------------------------------------------------- |
+| `poster` | 2:3        | 400 x 600        | Movie cards in rows and grids. The movie title should be part of the poster image |
+| `banner` | about 16:9 | 1600 x 700       | Hero banner, hover popup, detail modal                                            |
 
-| Image        | Ratio      | Recommended size      | Notes                                            |
-| ------------ | ---------- | --------------------- | ------------------------------------------------ |
-| `poster`     | 2:3        | 400 x 600             | The movie title must be part of the poster image |
-| `banner`     | about 16:9 | 1600 x 700            | Used for the hero, hover popup and detail modal  |
-| `previewUrl` | video      | mp4, about 20 seconds | Played in the detail modal                       |
+Send two separate images. Using the same image for both makes the hero banner look cropped.
 
 If images are stored as DB blobs, expose them through a URL (for example `GET /api/movies/{id}/poster`) and return that URL in the fields above.
 
 ### 5.6 Other backend notes
 
 - Enable CORS for `http://localhost:5173`.
-- Content filtering by age is currently done in the frontend (`contentFilter.js`). Backend should also enforce it later, because the frontend alone is not secure.
-- Profiles (`id`, `name`, `age`, `isKids`) and watchlist are stored in `localStorage` for now. Profile and watchlist APIs will be agreed with the backend lead later.
-- On API failure the home page shows "Could not load movies. Please try again."
+- Age filtering is currently done in the frontend (`contentFilter.js`). The backend should enforce it as well later, because the frontend alone is not secure.
+- Profiles (`id`, `name`, `age`, `isKids`) and the watchlist are stored in `localStorage` for now. Profile and watchlist APIs will be agreed with the backend lead later.
+- If the API fails, the home page shows "Could not load movies. Please try again."
+- In mock mode, loading is delayed by 700 ms on purpose to show the skeletons. The delay is not applied to the real API.
 
 ## 6. Profiles and Content Rules (RBAC)
 
-Roles are derived from the profile: kids profile is `KIDS`, age 18 and above is `ADULT`, otherwise `TEEN`.
+The role is derived from the profile: a kids profile is `KIDS`, age 18 and above is `ADULT`, anything else is `TEEN`.
 
-| Certificate | Minimum age |
-| ----------- | ----------- |
-| U           | 0           |
-| U/A         | 13          |
-| A           | 18          |
-| R           | 18          |
+| Certificate | Default minimum age |
+| ----------- | ------------------- |
+| U           | 0                   |
+| U/A         | 13                  |
+| A           | 18                  |
+| R           | 18                  |
 
-- Adult and Teen profiles see every title whose certificate minimum age is at or below the profile age.
+- Adult and Teen profiles see every title whose minimum age (`minAge`, or the certificate default) is at or below the profile age.
 - Kids profile sees only titles with `kids: true` and certificate `U`.
-- Sidebar items change by role. Kids get Home, Search, Cartoons, Kids Shows and Watchlist. Defined in `src/constants/navigation.js`.
+- The navigation items change by role. Kids get Home, Search, Cartoons, Kids Shows and Watchlist. Defined in `src/constants/navigation.js`.
+- Switching the profile also closes any open details modal and reloads the filtered lists.
 
 ## 7. Changing Images (Mock Mode)
 
 While `VITE_USE_MOCK=true`, images come from the mock files.
 
-1. Put your files in `public/posters/`, `public/banners/` and `public/previews/`.
+1. Put your files in `public/posters/` and `public/banners/`.
 2. Open `src/data/mockMovies.js` and update the movie entry:
 
 ```js
 poster: '/posters/mayookha.jpg',
 banner: '/banners/mayookha.jpg',
-previewUrl: '/previews/mayookha.mp4',
 ```
 
-3. `src/data/mockExtraMovies.js` generates the extra sample titles. Its `poster()` and `banner()` helpers at the top produce placeholder images; replace them or set `poster` and `banner` on individual entries.
+3. `src/data/mockExtraMovies.js` generates extra sample titles. Its `poster()` and `banner()` helpers at the top produce placeholder images. Replace them, or set `poster` and `banner` on individual entries.
 
-Where each image is used:
-
-| Field        | Shown in                                                      |
-| ------------ | ------------------------------------------------------------- |
-| `poster`     | Movie cards in rows and grids                                 |
-| `banner`     | Hero banner, hover popup, detail modal, More Like This banner |
-| `previewUrl` | Preview player in the detail modal                            |
-
-In real mode (`VITE_USE_MOCK=false`) all images come from the API fields, so no frontend file needs to change.
+In real mode (`VITE_USE_MOCK=false`) all images come from the API, so no frontend file needs to change.
 
 ## 8. Git Workflow
 

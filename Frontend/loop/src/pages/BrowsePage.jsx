@@ -6,8 +6,7 @@ import MovieGrid from "../components/movies/MovieGrid";
 import MovieCardSkeleton from "../components/movies/MovieCardSkeleton";
 import { getCollection } from "../utils/movieSections";
 
-const GRID_COLUMNS =
-  "grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7";
+const GRID_COLUMNS = "grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6";
 
 export default function BrowsePage() {
   const { collection: key } = useParams();
@@ -28,8 +27,10 @@ export default function BrowsePage() {
       {loading ? (
         <>
           <div className="mb-6 h-8 w-56 animate-pulse rounded bg-foreground/10" />
-          <div className={`grid gap-3 ${GRID_COLUMNS}`}>
-            {Array.from({ length: 21 }, (_, index) => (
+          <div
+            className={`grid gap-x-4 gap-y-7 sm:gap-x-5 sm:gap-y-8 ${GRID_COLUMNS}`}
+          >
+            {Array.from({ length: 18 }, (_, index) => (
               <MovieCardSkeleton key={index} fluid />
             ))}
           </div>
