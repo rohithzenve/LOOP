@@ -1,6 +1,6 @@
 package com.example.Ott.controller;
 
-import com.example.Ott.entity.BannerMovie;
+import com.example.Ott.entity.Watchlist;
 import com.example.Ott.service.WatchlistService;
 
 import org.springframework.http.HttpStatus;
@@ -42,9 +42,9 @@ public class WatchlistController {
         return "Removed from watchlist";
     }
 
-    // GET /api/watchlist/1  -> all movies in user 1's watchlist
+    // GET /api/watchlist/1  -> all movies saved by user 1
     @GetMapping("/{userId}")
-    public List<BannerMovie> list(@PathVariable Long userId) {
+    public List<Watchlist> list(@PathVariable Long userId) {
         return service.getWatchlist(userId);
     }
 

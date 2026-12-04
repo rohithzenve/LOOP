@@ -5,10 +5,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/**
- * One row of the "banner_movies" table.
- * Read-only: only getters, because this module only serves data to the frontend.
- */
 @Entity
 @Table(name = "banner_movies")
 public class BannerMovie {
@@ -33,16 +29,16 @@ public class BannerMovie {
     private String language;
 
     @Column(name = "genre")
-    private String genre;            // e.g. "Action, Thriller"
+    private String genre;            
 
     @Column(name = "certificate")
-    private String certificate;      // U, U/A 16+, A
+    private String certificate;      
 
     @Column(name = "rating")
     private Double rating;
 
     @Column(name = "popularity")
-    private Integer popularity;      // higher = more popular
+    private Integer popularity;      
 
     @Column(name = "poster_url")
     private String posterUrl;
@@ -50,10 +46,9 @@ public class BannerMovie {
     @Column(name = "banner_url")
     private String bannerUrl;
 
-    @Column(name = "preview_url")    // NEW column - see add_preview_column.sql
-    private String previewUrl;       // ~20 second preview clip link
-
-    protected BannerMovie() { }      // required by JPA
+    @Column(name = "preview_url")   
+    private String previewUrl;       
+    protected BannerMovie() { }      
 
     public Long getId() { return id; }
     public String getTitle() { return title; }

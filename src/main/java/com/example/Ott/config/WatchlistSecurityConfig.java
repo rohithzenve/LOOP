@@ -7,9 +7,6 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
-// Security rules only for /api/watchlist/**.
-// TEMPORARY: it is open to everyone until Tom's login (token) is ready.
-// After that, the user id should come from the token and this must require login.
 @Configuration
 public class WatchlistSecurityConfig {
 

@@ -16,7 +16,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-/** Business logic of the banner-movie module. Controllers call this; this calls the repository. */
+
 @Service
 @Transactional(readOnly = true)
 public class BannerMovieService {
@@ -30,19 +30,19 @@ public class BannerMovieService {
         this.repo = repo;
     }
 
-    /** Home page: 20 most popular movies. */
+    
     public List<BannerMovie> getHomeMovies() {
         return repo.findAll(PageRequest.of(0, HOME_SIZE, sortFor("popularity"))).getContent();
     }
 
-    /** Browse / search / filter / sort / paginate. Every argument is optional. */
+   
     public List<BannerMovie> browse(String q, String genre, String language,
                                     String sort, int page, int size) {
         Pageable pageable = PageRequest.of(Math.max(page, 0), clampSize(size), sortFor(sort));
         return repo.search(clean(q), clean(genre), clean(language), pageable);
     }
 
-    /** Category pages: horror, comedy, action, romance, kids, or any genre word. */
+    
     public List<BannerMovie> getByGenre(String genre, int size) {
         Pageable pageable = PageRequest.of(0, clampSize(size), sortFor("popularity"));
         if ("kids".equalsIgnoreCase(genre)) {
@@ -64,7 +64,7 @@ public class BannerMovieService {
         return repo.findDistinctLanguages();
     }
 
-    /** "Action, Thriller" + "Action, Drama" -> [Action, Drama, Thriller] */
+    
     public List<String> getGenres() {
         return repo.findDistinctGenreStrings().stream()
                 .flatMap(s -> Arrays.stream(s.split("[,/|]")))
@@ -75,7 +75,7 @@ public class BannerMovieService {
                 .toList();
     }
 
-    // ---------- helpers ----------
+    
 
     private static String clean(String s) {
         return s == null ? "" : s.trim().toLowerCase(Locale.ROOT);
@@ -85,7 +85,7 @@ public class BannerMovieService {
         return Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
     }
 
-    /** Only these sort names are allowed (anything else falls back to popularity). */
+
     private static Sort sortFor(String sort) {
         String s = sort == null ? "popularity" : sort.toLowerCase(Locale.ROOT);
         return switch (s) {

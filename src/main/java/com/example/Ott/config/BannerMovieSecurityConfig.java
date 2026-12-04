@@ -9,13 +9,7 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
-/**
- * Security rules ONLY for /api/banner-movies/** (and /error, so that the real
- * error status such as 404 is shown instead of a misleading 403).
- *
- * Separate chain limited by securityMatcher, so it does not replace the
- * team's main SecurityConfig.
- */
+
 @Configuration
 public class BannerMovieSecurityConfig {
 
