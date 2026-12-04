@@ -12,6 +12,34 @@ const OPEN_DELAY = 350;
 const CLOSE_DELAY = 120;
 const EDGE_GAP = 12;
 
+function calculatePreviewPosition(cardElement) {
+  const rect = cardElement.getBoundingClientRect();
+
+  const centerX = rect.left + rect.width / 2;
+  let left = centerX - PREVIEW_WIDTH / 2;
+  const maxLeft = window.innerWidth - PREVIEW_WIDTH - EDGE_GAP;
+
+  if (left < EDGE_GAP) {
+    left = EDGE_GAP;
+  }
+  if (left > maxLeft) {
+    left = maxLeft;
+  }
+
+  const centerY = rect.top + rect.height / 2;
+  let top = centerY - PREVIEW_HEIGHT / 2;
+  const maxTop = window.innerHeight - PREVIEW_HEIGHT - EDGE_GAP;
+
+  if (top < EDGE_GAP) {
+    top = EDGE_GAP;
+  }
+  if (top > maxTop) {
+    top = maxTop;
+  }
+
+  return { left, top };
+}
+
 export default function MovieCard({
   movie,
   topTen = false,
@@ -23,44 +51,68 @@ export default function MovieCard({
   const timer = useRef(null);
   const [position, setPosition] = useState(null);
 
-  const openPreview = () => {
-    if (!preview || !window.matchMedia("(hover: hover)").matches) return;
+  function openPreview() {
+    const canHover = window.matchMedia("(hover: hover)").matches;
+    if (!preview || !canHover) {
+      return;
+    }
+
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      const rect = cardRef.current.getBoundingClientRect();
-      const left = Math.min(
-        Math.max(rect.left + rect.width / 2 - PREVIEW_WIDTH / 2, EDGE_GAP),
-        window.innerWidth - PREVIEW_WIDTH - EDGE_GAP,
-      );
-      const top = Math.min(
-        Math.max(rect.top + rect.height / 2 - PREVIEW_HEIGHT / 2, EDGE_GAP),
-        window.innerHeight - PREVIEW_HEIGHT - EDGE_GAP,
-      );
-      setPosition({ left, top });
+    timer.current = setTimeout(function () {
+      if (!cardRef.current) {
+        return;
+      }
+      const nextPosition = calculatePreviewPosition(cardRef.current);
+      setPosition(nextPosition);
     }, OPEN_DELAY);
-  };
+  }
 
-  const closePreview = () => {
+  function closePreview() {
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setPosition(null), CLOSE_DELAY);
-  };
+    timer.current = setTimeout(function () {
+      setPosition(null);
+    }, CLOSE_DELAY);
+  }
 
-  const keepPreview = () => clearTimeout(timer.current);
+  function keepPreview() {
+    clearTimeout(timer.current);
+  }
 
-  const handleSelect = () => {
+  function handleSelect() {
     clearTimeout(timer.current);
     setPosition(null);
     openMovie(movie);
-  };
-
-  useEffect(() => () => clearTimeout(timer.current), []);
+  }
 
   useEffect(() => {
-    if (!position) return;
-    const hide = () => setPosition(null);
-    window.addEventListener("scroll", hide, { passive: true, capture: true });
-    return () => window.removeEventListener("scroll", hide, { capture: true });
+    return function () {
+      clearTimeout(timer.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!position) {
+      return;
+    }
+
+    function hidePreview() {
+      setPosition(null);
+    }
+
+    window.addEventListener("scroll", hidePreview, {
+      passive: true,
+      capture: true,
+    });
+
+    return function () {
+      window.removeEventListener("scroll", hidePreview, { capture: true });
+    };
   }, [position]);
+
+  let cardClass = "w-36 shrink-0 cursor-pointer snap-start sm:w-40 md:w-44";
+  if (fluid) {
+    cardClass = "w-full cursor-pointer";
+  }
 
   return (
     <>
@@ -69,11 +121,7 @@ export default function MovieCard({
         onMouseEnter={openPreview}
         onMouseLeave={closePreview}
         onClick={handleSelect}
-        className={
-          fluid
-            ? "w-full cursor-pointer"
-            : "w-36 shrink-0 cursor-pointer snap-start sm:w-40 md:w-44"
-        }
+        className={cardClass}
       >
         <div className="relative aspect-[2/3] overflow-hidden rounded-xl ring-1 ring-line">
           <SmartImage src={movie.poster} alt={movie.title} />
@@ -84,7 +132,6 @@ export default function MovieCard({
           )}
         </div>
       </div>
-
       {createPortal(
         <>
           <AnimatePresence>
@@ -99,6 +146,7 @@ export default function MovieCard({
               />
             )}
           </AnimatePresence>
+
           <AnimatePresence>
             {position && (
               <MovieHoverPreview

@@ -1,71 +1,298 @@
-const byRating = (a, b) => b.rating - a.rating;
-const byDate = (a, b) => new Date(b.addedAt) - new Date(a.addedAt);
-
-export const getFeatured = (movies, count = 5) => {
-  const trending = movies.filter((movie) => movie.trending).sort(byRating);
-  const others = movies.filter((movie) => !movie.trending).sort(byRating);
-  return [...trending, ...others].slice(0, count);
+const TYPE_LABELS = {
+  movie: "Movies",
+  series: "Web Series",
+  show: "TV Shows",
 };
 
-export const getTrending = (movies) =>
-  movies
-    .filter((movie) => movie.trending)
-    .sort(byRating)
-    .slice(0, 10);
+const SERIAL_GENRES = ["Drama", "Family", "Romance", "Serial"];
 
-export const getRecentlyAdded = (movies) => [...movies].sort(byDate);
+function byRating(a, b) {
+  return b.rating - a.rating;
+}
 
-export const getRecommended = (movies) => [...movies].sort(byRating);
+function byDate(a, b) {
+  return new Date(b.addedAt) - new Date(a.addedAt);
+}
 
-export const getGenreCollections = (movies, max = 4) => {
-  const map = new Map();
+export function getFeatured(movies, count = 5) {
+  const trending = [];
+  const others = [];
 
-  movies.forEach((movie) => {
-    movie.genres.forEach((genre) => {
-      if (!map.has(genre)) map.set(genre, []);
-      map.get(genre).push(movie);
-    });
+  for (let i = 0; i < movies.length; i++) {
+    if (movies[i].trending) {
+      trending.push(movies[i]);
+    } else {
+      others.push(movies[i]);
+    }
+  }
+
+  trending.sort(byRating);
+  others.sort(byRating);
+
+  const combined = trending.concat(others);
+  return combined.slice(0, count);
+}
+
+export function getTrending(movies) {
+  const trending = [];
+
+  for (let i = 0; i < movies.length; i++) {
+    if (movies[i].trending) {
+      trending.push(movies[i]);
+    }
+  }
+
+  trending.sort(byRating);
+  return trending.slice(0, 10);
+}
+
+export function getRecentlyAdded(movies) {
+  const copy = movies.slice();
+  copy.sort(byDate);
+  return copy;
+}
+
+export function getTopRated(movies) {
+  const copy = movies.slice();
+  copy.sort(byRating);
+  return copy;
+}
+
+export function getRecommended(movies) {
+  return getTopRated(movies);
+}
+
+export function getTopTen(movies) {
+  const topRated = getTopRated(movies);
+  return topRated.slice(0, 10);
+}
+
+export function getSerials(shows) {
+  const result = [];
+
+  for (let i = 0; i < shows.length; i++) {
+    const show = shows[i];
+    let isSerial = false;
+
+    for (let j = 0; j < show.genres.length; j++) {
+      if (SERIAL_GENRES.includes(show.genres[j])) {
+        isSerial = true;
+        break;
+      }
+    }
+
+    if (isSerial) {
+      result.push(show);
+    }
+  }
+
+  return result;
+}
+
+export function getChannels(shows) {
+  const channels = {};
+
+  for (let i = 0; i < shows.length; i++) {
+    const show = shows[i];
+    if (!show.channel) {
+      continue;
+    }
+
+    if (!channels[show.channel]) {
+      channels[show.channel] = {
+        name: show.channel,
+        logo: show.channelLogo,
+        count: 0,
+      };
+    }
+
+    channels[show.channel].count += 1;
+  }
+
+  const list = Object.values(channels);
+  list.sort(function (a, b) {
+    return b.count - a.count;
   });
 
-  return [...map.entries()]
-    .filter(([, list]) => list.length >= 2)
-    .sort((a, b) => b[1].length - a[1].length)
-    .slice(0, max)
-    .map(([genre, list]) => ({ genre, movies: list.sort(byRating) }));
-};
+  return list;
+}
 
-export const getSimilarMovies = (movie, movies, limit = 12) =>
-  movies
-    .filter((item) => item.id !== movie.id)
-    .map((item) => ({
-      item,
-      shared: item.genres.filter((genre) => movie.genres.includes(genre))
-        .length,
-    }))
-    .filter(({ shared }) => shared > 0)
-    .sort((a, b) => b.shared - a.shared || b.item.rating - a.item.rating)
-    .slice(0, limit)
-    .map(({ item }) => item);
+export function getGenreCollections(movies, max = 4, minCount = 2) {
+  const grouped = {};
 
-export const collectionPath = (key) => `/browse/${encodeURIComponent(key)}`;
+  for (let i = 0; i < movies.length; i++) {
+    const movie = movies[i];
+    for (let j = 0; j < movie.genres.length; j++) {
+      const genre = movie.genres[j];
+      if (!grouped[genre]) {
+        grouped[genre] = [];
+      }
+      grouped[genre].push(movie);
+    }
+  }
 
-export const getCollection = (key, movies) => {
-  if (key === "trending")
-    return { title: "Trending Now", movies: getTrending(movies) };
-  if (key === "recently-added")
-    return { title: "Recently Added", movies: getRecentlyAdded(movies) };
-  if (key === "recommended")
-    return { title: "Recommended For You", movies: getRecommended(movies) };
+  const collections = [];
+  const genreNames = Object.keys(grouped);
 
-  if (key.startsWith("genre-")) {
-    const genre = key.slice(6);
-    return {
-      title: `Best of ${genre}`,
-      movies: movies
-        .filter((movie) => movie.genres.includes(genre))
-        .sort(byRating),
-    };
+  for (let i = 0; i < genreNames.length; i++) {
+    const genreName = genreNames[i];
+    const list = grouped[genreName];
+
+    if (list.length >= minCount) {
+      list.sort(byRating);
+      collections.push({ genre: genreName, movies: list });
+    }
+  }
+
+  collections.sort(function (a, b) {
+    return b.movies.length - a.movies.length;
+  });
+
+  return collections.slice(0, max);
+}
+
+export function getSimilarMovies(movie, movies, limit = 12) {
+  const matches = [];
+
+  for (let i = 0; i < movies.length; i++) {
+    const item = movies[i];
+    if (item.id === movie.id) {
+      continue;
+    }
+
+    let sharedCount = 0;
+    for (let j = 0; j < item.genres.length; j++) {
+      if (movie.genres.includes(item.genres[j])) {
+        sharedCount += 1;
+      }
+    }
+
+    if (sharedCount > 0) {
+      matches.push({ item: item, shared: sharedCount });
+    }
+  }
+
+  matches.sort(function (a, b) {
+    if (b.shared !== a.shared) {
+      return b.shared - a.shared;
+    }
+    return b.item.rating - a.item.rating;
+  });
+
+  const similar = [];
+  const maxItems = Math.min(limit, matches.length);
+  for (let i = 0; i < maxItems; i++) {
+    similar.push(matches[i].item);
+  }
+
+  return similar;
+}
+
+export function collectionPath(key, type) {
+  let fullKey = key;
+  if (type) {
+    fullKey = type + ":" + key;
+  }
+  return "/browse/" + encodeURIComponent(fullKey);
+}
+
+function splitKey(key) {
+  const index = key.indexOf(":");
+  if (index === -1) {
+    return { type: null, name: key };
+  }
+  return {
+    type: key.slice(0, index),
+    name: key.slice(index + 1),
+  };
+}
+
+export function getCollection(key, movies) {
+  const parsed = splitKey(key);
+  const type = parsed.type;
+  const name = parsed.name;
+
+  let pool = [];
+  if (type) {
+    for (let i = 0; i < movies.length; i++) {
+      if (movies[i].type === type) {
+        pool.push(movies[i]);
+      }
+    }
+  } else {
+    pool = movies;
+  }
+
+  let label = "Titles";
+  if (type && TYPE_LABELS[type]) {
+    label = TYPE_LABELS[type];
+  }
+
+  if (name === "trending") {
+    let title = "Trending Now";
+    if (type) {
+      title = "Trending " + label;
+    }
+    return { title: title, movies: getTrending(pool) };
+  }
+
+  if (name === "recently-added") {
+    let title = "Recently Added";
+    if (type) {
+      title = "New " + label;
+    }
+    return { title: title, movies: getRecentlyAdded(pool) };
+  }
+
+  if (name === "recommended") {
+    return { title: "Recommended For You", movies: getRecommended(pool) };
+  }
+
+  if (name === "top-rated") {
+    return { title: "Top Rated " + label, movies: getTopRated(pool) };
+  }
+
+  if (name === "top-ten") {
+    return { title: "Top 10 " + label, movies: getTopTen(pool) };
+  }
+
+  if (name === "serials") {
+    return { title: "Popular Serials", movies: getSerials(pool) };
+  }
+
+  if (name.startsWith("channel-")) {
+    const channel = name.slice(8);
+    const channelMovies = [];
+
+    for (let i = 0; i < pool.length; i++) {
+      if (pool[i].channel === channel) {
+        channelMovies.push(pool[i]);
+      }
+    }
+
+    channelMovies.sort(byRating);
+    return { title: channel, movies: channelMovies };
+  }
+
+  if (name.startsWith("genre-")) {
+    const genre = name.slice(6);
+    const genreMovies = [];
+
+    for (let i = 0; i < pool.length; i++) {
+      if (pool[i].genres.includes(genre)) {
+        genreMovies.push(pool[i]);
+      }
+    }
+
+    genreMovies.sort(byRating);
+
+    let title = "Best of " + genre;
+    if (type) {
+      title = genre + " " + label;
+    }
+
+    return { title: title, movies: genreMovies };
   }
 
   return { title: "Collection", movies: [] };
-};
+}

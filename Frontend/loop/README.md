@@ -172,17 +172,19 @@ Return a JSON array. A Spring page object with a `content` array is also accepte
 
 The frontend also accepts the crawler format. The conversion is done in `src/api/mappers/movieMapper.js`.
 
-| Crawler field                        | Frontend field          | Notes                                                                                      |
-| ------------------------------------ | ----------------------- | ------------------------------------------------------------------------------------------ |
-| `thumbnail_url`                      | `poster`                | Portrait 2:3 image                                                                         |
-| `banner_url`                         | `banner`                | Landscape 16:9 image. Falls back to the poster if missing, so please send a separate image |
-| `content_type`                       | `type`                  | `movie`, `series` or `show`                                                                |
-| `age_rating` (for example `U/A 13+`) | `certificate`, `minAge` | `minAge` is used for the age filter                                                        |
-| `duration` (for example `PT2H18M1S`) | `duration`              | Shown as `2h 18m`                                                                          |
-| `genres`, `language`                 | `genres`, `languages`   | Comma separated strings are split                                                          |
-| `year`                               | `year`                  | String or number                                                                           |
-| `url`                                | `id`                    | Used only when `id` is missing                                                             |
-| `raw_ld_json.uploadDate`             | `addedAt`               | Used only when `addedAt` is missing                                                        |
+| Crawler field                        | Frontend field          | Notes                                                                                                                    |
+| ------------------------------------ | ----------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `thumbnail_url`                      | `poster`                | Portrait 2:3 image                                                                                                       |
+| `banner_url`                         | `banner`                | Landscape 16:9 image. Falls back to the poster if missing, so please send a separate image                               |
+| `content_type`                       | `type`                  | `movie`, `series` or `show`                                                                                              |
+| `age_rating` (for example `U/A 13+`) | `certificate`, `minAge` | `minAge` is used for the age filter                                                                                      |
+| `duration` (for example `PT2H18M1S`) | `duration`              | Shown as `2h 18m`                                                                                                        |
+| `genres`, `language`                 | `genres`, `languages`   | Comma separated strings are split                                                                                        |
+| `year`                               | `year`                  | String or number                                                                                                         |
+| `url`                                | `id`                    | Used only when `id` is missing                                                                                           |
+| `raw_ld_json.uploadDate`             | `addedAt`               | Used only when `addedAt` is missing                                                                                      |
+| `channel`                            | string                  | TV channel name for shows (for example `SUN TV`). Optional. Used for the Popular TV Channels row on the TV Shows page |
+| `channelLogo`                        | string                  | Channel logo image URL or path. Optional. If missing, the channel name is shown as text                                  |
 
 Fields the crawler does not provide and the backend should add: `rating`, `trending`, `kids`.
 

@@ -31,10 +31,30 @@ export default function MovieCarousel({
 }) {
   const [expanded, setExpanded] = useState(false);
 
-  if (!movies.length) return null;
+  if (movies.length === 0) {
+    return null;
+  }
 
-  const visible = movies.slice(0, expanded ? EXPANDED_COUNT : INITIAL_COUNT);
+  let maxItems = INITIAL_COUNT;
+  if (expanded) {
+    maxItems = EXPANDED_COUNT;
+  }
+
+  const visibleMovies = movies.slice(0, maxItems);
   const canExpand = !expanded && movies.length > INITIAL_COUNT;
+
+  let totalRowItems = visibleMovies.length;
+  if (canExpand) {
+    totalRowItems += 1;
+  }
+
+  function handleShowMore() {
+    setExpanded(true);
+  }
+
+  function renderMovieCard(movie) {
+    return <MovieCard key={movie.id} movie={movie} topTen={topTen} />;
+  }
 
   return (
     <section className="py-3">
@@ -54,11 +74,9 @@ export default function MovieCarousel({
         )}
       </div>
 
-      <ScrollRow itemCount={visible.length + (canExpand ? 1 : 0)}>
-        {visible.map((movie) => (
-          <MovieCard key={movie.id} movie={movie} topTen={topTen} />
-        ))}
-        {canExpand && <ShowMoreTile onClick={() => setExpanded(true)} />}
+      <ScrollRow itemCount={totalRowItems}>
+        {visibleMovies.map(renderMovieCard)}
+        {canExpand && <ShowMoreTile onClick={handleShowMore} />}
       </ScrollRow>
     </section>
   );

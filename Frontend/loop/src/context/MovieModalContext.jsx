@@ -1,11 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { useProfile } from "./ProfileContext";
 
 const MovieModalContext = createContext(null);
@@ -14,16 +7,23 @@ export function MovieModalProvider({ children }) {
   const { activeProfile } = useProfile();
   const [selectedMovie, setSelectedMovie] = useState(null);
 
-  const closeMovie = useCallback(() => setSelectedMovie(null), []);
+  function openMovie(movie) {
+    setSelectedMovie(movie);
+  }
+
+  function closeMovie() {
+    setSelectedMovie(null);
+  }
 
   useEffect(() => {
     setSelectedMovie(null);
   }, [activeProfile.id]);
 
-  const value = useMemo(
-    () => ({ selectedMovie, openMovie: setSelectedMovie, closeMovie }),
-    [selectedMovie, closeMovie],
-  );
+  const value = {
+    selectedMovie: selectedMovie,
+    openMovie: openMovie,
+    closeMovie: closeMovie,
+  };
 
   return (
     <MovieModalContext.Provider value={value}>
@@ -32,4 +32,6 @@ export function MovieModalProvider({ children }) {
   );
 }
 
-export const useMovieModal = () => useContext(MovieModalContext);
+export function useMovieModal() {
+  return useContext(MovieModalContext);
+}

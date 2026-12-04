@@ -1,4 +1,4 @@
-import { createContext, useEffect, useMemo, useState } from "react";
+import { createContext, useEffect, useState } from "react";
 import { getMovies } from "../api/services/movieService";
 import { useProfile } from "./ProfileContext";
 import { filterForProfile } from "../utils/contentFilter";
@@ -14,30 +14,37 @@ export function MoviesProvider({ children }) {
   useEffect(() => {
     let cancelled = false;
 
-    getMovies()
-      .then((data) => {
-        if (!cancelled) setAllMovies(data);
-      })
-      .catch((err) => {
-        if (!cancelled) setError(err);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+    async function loadMovies() {
+      try {
+        const data = await getMovies();
+        if (!cancelled) {
+          setAllMovies(data);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
 
-    return () => {
+    loadMovies();
+
+    return function () {
       cancelled = true;
     };
   }, []);
 
-  const value = useMemo(
-    () => ({
-      movies: filterForProfile(allMovies, activeProfile),
-      loading,
-      error,
-    }),
-    [allMovies, activeProfile, loading, error],
-  );
+  const filteredMovies = filterForProfile(allMovies, activeProfile);
+
+  const value = {
+    movies: filteredMovies,
+    loading: loading,
+    error: error,
+  };
 
   return (
     <MoviesContext.Provider value={value}>{children}</MoviesContext.Provider>

@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import useMovies from "../hooks/useMovies";
 import HeroBanner from "../components/movies/HeroBanner";
 import HeroSkeleton from "../components/movies/HeroSkeleton";
@@ -16,17 +15,6 @@ import {
 export default function HomePage() {
   const { movies, loading, error } = useMovies();
 
-  const sections = useMemo(
-    () => ({
-      featured: getFeatured(movies),
-      trending: getTrending(movies),
-      recent: getRecentlyAdded(movies),
-      recommended: getRecommended(movies),
-      genres: getGenreCollections(movies),
-    }),
-    [movies],
-  );
-
   if (loading) {
     return (
       <main>
@@ -40,44 +28,59 @@ export default function HomePage() {
     );
   }
 
- 
- if (error) {
-   return (
-     <div className="grid h-screen place-items-center text-muted">
-       Could not load movies. Please try again.
-     </div>
-   );
- }
+  if (error) {
+    return (
+      <div className="grid h-screen place-items-center text-muted">
+        Could not load movies. Please try again.
+      </div>
+    );
+  }
+
+  const featuredMovies = getFeatured(movies);
+  const trendingMovies = getTrending(movies);
+  const recentMovies = getRecentlyAdded(movies);
+  const recommendedMovies = getRecommended(movies);
+  const genreCollections = getGenreCollections(movies);
+
+  function renderGenreCarousel(collection) {
+    const rowTitle = "Best of " + collection.genre;
+    const viewAllLink = collectionPath("genre-" + collection.genre);
+
+    return (
+      <MovieCarousel
+        key={collection.genre}
+        title={rowTitle}
+        movies={collection.movies}
+        viewAllTo={viewAllLink}
+      />
+    );
+  }
+
   return (
     <main>
-      <HeroBanner movies={sections.featured} />
+      <HeroBanner movies={featuredMovies} />
+
       <div className="relative z-10 -mt-12 space-y-2">
         <MovieCarousel
           title="Trending Now"
-          movies={sections.trending}
+          movies={trendingMovies}
           topTen
           viewAllTo={collectionPath("trending")}
         />
 
-
-    <MovieCarousel
+        <MovieCarousel
           title="Recently Added"
-          movies={sections.recent}
+          movies={recentMovies}
           viewAllTo={collectionPath("recently-added")}
         />
+
         <MovieCarousel
           title="Recommended For You"
-          movies={sections.recommended}
+          movies={recommendedMovies}
           viewAllTo={collectionPath("recommended")}
-        /> 
-{sections.genres.map((collection) => (
-          <MovieCarousel
-            key={collection.genre}
-            title={`Best of ${collection.genre}`}
-            movies={collection.movies}
-            viewAllTo={collectionPath(`genre-${collection.genre}`)}
-          />
-        ))}
+        />
+
+        {genreCollections.map(renderGenreCarousel)}
       </div>
     </main>
   );

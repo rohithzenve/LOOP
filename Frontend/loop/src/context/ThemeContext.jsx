@@ -3,8 +3,13 @@ import { STORAGE_KEYS } from "../constants/storage";
 
 const ThemeContext = createContext(null);
 
-const getInitialTheme = () =>
-  localStorage.getItem(STORAGE_KEYS.THEME) || "dark";
+function getInitialTheme() {
+  const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+  if (savedTheme) {
+    return savedTheme;
+  }
+  return "dark";
+}
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(getInitialTheme);
@@ -14,14 +19,24 @@ export function ThemeProvider({ children }) {
     localStorage.setItem(STORAGE_KEYS.THEME, theme);
   }, [theme]);
 
-  const toggleTheme = () =>
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  function toggleTheme() {
+    if (theme === "dark") {
+      setTheme("light");
+    } else {
+      setTheme("dark");
+    }
+  }
+
+  const value = {
+    theme: theme,
+    toggleTheme: toggleTheme,
+  };
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
   );
 }
 
-export const useTheme = () => useContext(ThemeContext);
+export function useTheme() {
+  return useContext(ThemeContext);
+}

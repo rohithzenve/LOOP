@@ -16,6 +16,17 @@ export default function MovieHoverPreview({
   const { has, toggle } = useWatchlist();
   const saved = has(movie.id);
 
+  function handleWatchlistClick() {
+    toggle(movie.id);
+  }
+
+  let watchlistIcon = <Plus size={18} />;
+  if (saved) {
+    watchlistIcon = <Check size={18} />;
+  }
+
+  const genreText = movie.genres.slice(0, 3).join(" • ");
+
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.88 }}
@@ -49,15 +60,17 @@ export default function MovieHoverPreview({
           >
             <Play size={18} fill="currentColor" />
           </motion.button>
+
           <motion.button
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.92 }}
-            onClick={() => toggle(movie.id)}
+            onClick={handleWatchlistClick}
             aria-label="Toggle watchlist"
             className="grid h-10 w-10 place-items-center rounded-full border border-foreground/30 text-foreground transition hover:border-primary hover:text-primary"
           >
-            {saved ? <Check size={18} /> : <Plus size={18} />}
+            {watchlistIcon}
           </motion.button>
+
           <motion.button
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.92 }}
@@ -85,9 +98,7 @@ export default function MovieHoverPreview({
           )}
         </div>
 
-        <p className="text-xs font-medium text-foreground">
-          {movie.genres.slice(0, 3).join(" • ")}
-        </p>
+        <p className="text-xs font-medium text-foreground">{genreText}</p>
         <p className="line-clamp-2 text-xs leading-relaxed text-muted">
           {movie.description}
         </p>

@@ -13,6 +13,13 @@ const genreSets = [
   ["Mystery", "Thriller"],
   ["Action", "Adventure"],
 ];
+const showGenreSets = [
+  ["Drama", "Family"],
+  ["Reality", "Entertainment"],
+  ["Drama", "Sports"],
+  ["Comedy", "Family"],
+  ["Reality", "Music"],
+];
 const languageSets = [
   ["Tamil"],
   ["Hindi"],
@@ -23,22 +30,30 @@ const languageSets = [
   ["Malayalam", "Tamil"],
   ["English", "Hindi"],
 ];
+const channels = [
+  "SUN TV",
+  "Star TV",
+  "Colors TV",
+  "Vijay TV",
+  "Zee TV",
+];
+const kidsChannels = ["Toon Time", "Kids Zone"];
 const directors = [
   "Arun Prakash",
-  "Nisha Rao",
-  "Carlos Vega",
-  "Ravi Shankar",
-  "Imran Qureshi",
+  "Nishanth",
+  "Karthi",
+  "Ravi ",
+  "Imran ",
 ];
 const leads = [
-  "Vikram Raj",
-  "Meera Nair",
-  "Sathish Kumar",
-  "Priya Menon",
-  "Arjun Das",
-  "Nila Devi",
-  "Daniel Ross",
-  "Zoya Khan",
+  "Vikram ",
+  "Meera ",
+  "Sathish ",
+  "Priya ",
+  "Arjun ",
+  " Devi",
+  "Darman",
+  "Saran",
 ];
 
 const adultTitles = [
@@ -71,7 +86,7 @@ const adultTitles = [
 const kidsTitles = [
   "Bubble Bees",
   "Tiny Dino Club",
-  "Captain Kitty",
+  "Chotta beem",
   "Magic Crayon",
   "Space Pup",
   "Jungle School",
@@ -97,7 +112,10 @@ const getAddedDate = (index) =>
 
 const adultMovies = adultTitles.map((title, i) => {
   const type = types[i % types.length];
-  const genres = genreSets[i % genreSets.length];
+  const isShow = type === "show";
+  const genres = isShow
+    ? showGenreSets[i % showGenreSets.length]
+    : genreSets[i % genreSets.length];
   const id = `x${i + 1}`;
 
   return {
@@ -116,7 +134,7 @@ const adultMovies = adultTitles.map((title, i) => {
     description: `A ${genres[0].toLowerCase()} story with a ${genres[1].toLowerCase()} edge that keeps you guessing till the last scene.`,
     poster: poster(id),
     banner: banner(`${id}-banner`),
-    previewUrl: "",
+    channel: isShow ? channels[i % channels.length] : "",
     trending: i % 4 === 0,
     addedAt: getAddedDate(i),
   };
@@ -142,7 +160,7 @@ const kidsMovies = kidsTitles.map((title, i) => {
     description: "A fun and colorful adventure made for little ones.",
     poster: poster(id),
     banner: banner(`${id}-banner`),
-    previewUrl: "",
+    channel: type === "show" ? kidsChannels[i % kidsChannels.length] : "",
     trending: i % 3 === 0,
     addedAt: getAddedDate(i + 2),
   };

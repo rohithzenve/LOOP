@@ -9,23 +9,69 @@ export default function ProfileSwitcher() {
   const containerRef = useRef(null);
 
   useEffect(() => {
-    if (!open) return;
-    const handleOutside = (event) => {
-      if (!containerRef.current?.contains(event.target)) setOpen(false);
+    if (!open) {
+      return;
+    }
+
+    function handleOutsideClick(event) {
+      const box = containerRef.current;
+      if (box && !box.contains(event.target)) {
+        setOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleOutsideClick);
+
+    return function () {
+      document.removeEventListener("mousedown", handleOutsideClick);
     };
-    document.addEventListener("mousedown", handleOutside);
-    return () => document.removeEventListener("mousedown", handleOutside);
   }, [open]);
 
-  const handleSelect = (id) => {
+  function toggleDropdown() {
+    setOpen(!open);
+  }
+
+  function handleSelect(id) {
     switchProfile(id);
     setOpen(false);
-  };
+  }
+
+  function renderProfileItem(profile) {
+    const isCurrent = profile.id === activeProfile.id;
+
+    let ageLabel = "Age " + profile.age;
+    if (profile.isKids) {
+      ageLabel = "Kids";
+    }
+
+    function onProfileClick() {
+      handleSelect(profile.id);
+    }
+
+    return (
+      <button
+        key={profile.id}
+        onClick={onProfileClick}
+        className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-line"
+      >
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-primary text-sm font-bold text-background">
+          {profile.name[0]}
+        </span>
+        <span className="flex-1">
+          <span className="block text-sm font-medium text-foreground">
+            {profile.name}
+          </span>
+          <span className="block text-xs text-muted">{ageLabel}</span>
+        </span>
+        {isCurrent && <Check size={16} className="text-primary" />}
+      </button>
+    );
+  }
 
   return (
     <div ref={containerRef} className="relative ml-1">
       <motion.button
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={toggleDropdown}
         whileHover={{ y: -5 }}
         whileTap={{ scale: 0.9 }}
         aria-label="Switch profile"
@@ -46,28 +92,7 @@ export default function ProfileSwitcher() {
             <p className="px-3 pb-1 pt-2 text-xs uppercase tracking-widest text-muted">
               Who's watching?
             </p>
-            {profiles.map((profile) => (
-              <button
-                key={profile.id}
-                onClick={() => handleSelect(profile.id)}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-line"
-              >
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-primary text-sm font-bold text-background">
-                  {profile.name[0]}
-                </span>
-                <span className="flex-1">
-                  <span className="block text-sm font-medium text-foreground">
-                    {profile.name}
-                  </span>
-                  <span className="block text-xs text-muted">
-                    {profile.isKids ? "Kids" : `Age ${profile.age}`}
-                  </span>
-                </span>
-                {profile.id === activeProfile.id && (
-                  <Check size={16} className="text-primary" />
-                )}
-              </button>
-            ))}
+            {profiles.map(renderProfileItem)}
           </motion.div>
         )}
       </AnimatePresence>
