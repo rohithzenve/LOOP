@@ -1,3 +1,4 @@
+
 package com.example.Ott.service;
 
 import com.example.Ott.entity.Movie;
@@ -19,16 +20,16 @@ public class MovieService {
         this.movieRepository = movieRepository;
     }
 
-    // HOME PAGE - 20 Movies
+    // HOME PAGE - Latest 20 Movies
     public List<Movie> getHomeMovies() {
         return movieRepository
-                .findTop20ByOrderByCreatedAtDesc();
+                .findTop20ByOrderByCrawledAtDesc();
     }
 
-    // VIEW MORE - 300 Movies
+    // VIEW MORE - Latest 300 Movies
     public List<Movie> getAllMovies() {
         return movieRepository
-                .findTop300ByOrderByCreatedAtDesc();
+                .findTop300ByOrderByCrawledAtDesc();
     }
 
     // HORROR
