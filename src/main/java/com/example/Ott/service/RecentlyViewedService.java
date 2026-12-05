@@ -39,7 +39,6 @@ public class RecentlyViewedService {
         return repository.findTop10ByUserIdOrderByViewedAtDesc(userId);
     }
 
-    // Clear the user's whole history.
     @Transactional
     public void clear(Long userId) {
         repository.deleteByUserId(userId);
