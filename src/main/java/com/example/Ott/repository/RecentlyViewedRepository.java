@@ -1,28 +1,20 @@
 package com.example.Ott.repository;
-
 import com.example.Ott.entity.RecentlyViewed;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
 import java.util.List;
 import java.util.Optional;
 
 public interface RecentlyViewedRepository extends JpaRepository<RecentlyViewed, Long> {
 
-    // the row for this user and movie, if it exists
     Optional<RecentlyViewed> findByUserIdAndMovieId(Long userId, Long movieId);
 
-    // the 10 latest rows of one user, newest first
     List<RecentlyViewed> findTop10ByUserIdOrderByViewedAtDesc(Long userId);
 
-    // delete all rows of one user; returns how many were deleted
     long deleteByUserId(Long userId);
 
-    // Copies the full movie from movies_500 into the recently_viewed table.
-    // Returns 1 if the movie exists and was copied, 0 if there is no such movie.
     @Modifying
     @Query(value = """
             INSERT INTO recently_viewed
