@@ -1,0 +1,177 @@
+@reference "../../index.css";
+
+.otp-modal-backdrop {
+  @apply fixed inset-0 z-50 flex items-center justify-center px-4 py-8;
+  background: rgba(5, 6, 8, 0.78);
+  backdrop-filter: blur(6px);
+}
+
+.otp-modal {
+  @apply relative w-full rounded-2xl border text-center;
+  max-width: 430px;
+  padding: clamp(1.75rem, 5vw, 2.5rem);
+  border-color: rgba(212, 175, 55, 0.24);
+  background: var(--card);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+  animation: otp-modal-enter 180ms ease-out;
+}
+
+.otp-close {
+  @apply absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full text-2xl;
+  border: 0;
+  background: transparent;
+  color: #a4a4a8;
+  cursor: pointer;
+}
+
+.otp-close:hover:not(:disabled) {
+  background: var(--bg);
+  color: #f7f5ef;
+}
+
+.otp-close:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.otp-icon {
+  @apply mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full;
+  background: rgba(212, 175, 55, 0.12);
+  color: var(--primary);
+}
+
+.otp-icon svg {
+  @apply h-7 w-7;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.otp-eyebrow {
+  @apply text-[11px] font-bold tracking-[0.2em];
+  color: #d4af37;
+}
+
+.otp-modal h2 {
+  @apply mt-3 text-2xl font-semibold tracking-tight;
+  color: #f7f5ef;
+}
+
+.otp-description {
+  @apply mt-2 text-sm leading-6;
+  color: #a4a4a8;
+}
+
+.otp-description strong {
+  color: #e8d27b;
+  font-weight: 600;
+}
+
+.otp-form {
+  @apply mt-7 flex flex-col gap-3 text-left;
+}
+
+.otp-form label {
+  @apply text-sm font-medium;
+  color: #e9e7e0;
+}
+
+.otp-form input {
+  @apply h-14 w-full rounded-lg border text-center text-xl font-bold tracking-[0.5em] outline-none;
+  border-color: #393a3f;
+  background: var(--bg);
+  color: #f7f5ef;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.otp-form input::placeholder {
+  color: #55565d;
+}
+
+.otp-form input:focus {
+  border-color: #d4af37;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.12);
+}
+
+.otp-form input:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.otp-verify-button {
+  @apply mt-2 flex h-12 w-full items-center justify-center rounded-lg text-sm font-bold;
+  border: 0;
+  background: var(--primary);
+  color: var(--bg);
+  cursor: pointer;
+  transition: filter 160ms ease, transform 160ms ease;
+}
+
+.otp-verify-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.otp-verify-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.otp-error {
+  @apply rounded-lg border px-3 py-2 text-sm leading-5;
+  border-color: rgba(248, 113, 113, 0.35);
+  background: rgba(127, 29, 29, 0.18);
+  color: #fca5a5;
+}
+
+.otp-resend-row {
+  @apply mt-6 flex min-h-5 items-center justify-center gap-1 text-sm;
+  color: #a4a4a8;
+}
+
+.otp-resend-row p {
+  margin: 0;
+}
+
+.otp-resend-row strong {
+  color: #f3d982;
+  font-variant-numeric: tabular-nums;
+}
+
+.otp-resend-row button {
+  border: 0;
+  background: transparent;
+  color: #e0c65f;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.otp-resend-row button:hover:not(:disabled) {
+  color: #f3e5ab;
+  text-decoration: underline;
+}
+
+.otp-resend-row button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+@keyframes otp-modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otp-modal {
+    animation: none;
+  }
+}

@@ -112,6 +112,48 @@ This module provides user account interfaces and authentication functionality.
 8. User receives registration success confirmation.
 9. User can proceed to the login page.
 
+The account-creation form is available at `/signin` and posts JSON to
+`POST /api/auth/register` (the frontend API base URL includes `/api`). A successful
+request returns HTTP `201`; invalid input returns `400`, and an existing email
+returns `409`. The Spring Boot service normalizes email addresses, enforces a
+unique database constraint, and stores passwords as BCrypt hashes.
+
+The login form posts to `POST /api/auth/login`. Valid credentials return a
+one-hour signed Bearer token; invalid credentials return `401`. Configure
+`APP_JWT_SECRET` as a Base64-encoded random key of at least 32 bytes. The
+frontend keeps the access token in session storage and attaches it to API
+requests.
+
+Configure the backend database with `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`.
+The defaults target a local MySQL database named `loop`; Hibernate creates or
+updates the account table when the backend starts. Set `APP_CORS_ALLOWED_ORIGIN`
+when the frontend is served from a different origin than `http://localhost:5173`.
+
+Password-recovery code requests use `POST /api/auth/password-reset/request`;
+verification uses `POST /api/auth/password-reset/verify` with the email and
+six-digit code; completing a reset uses `POST /api/auth/password-reset/complete`
+with the email, one-time reset token, and new password.
+Configure SMTP with `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`,
+and `MAIL_FROM`, then set `PASSWORD_RESET_EMAIL_ENABLED=true`. Keep provider
+credentials in environment variables; do not commit them. The endpoint returns
+a generic response for registered and unregistered addresses and enforces a
+60-second resend cooldown. Codes expire after 10 minutes, are stored hashed in
+memory, and are invalidated after successful verification or five failed attempts.
+Successful verification issues a one-time reset token that expires after 10 minutes.
+
+On Windows, start the backend from PowerShell after setting a signing key and
+your local MySQL credentials:
+
+```powershell
+$secretBytes = New-Object byte[] 32
+[System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($secretBytes)
+$env:APP_JWT_SECRET = [Convert]::ToBase64String($secretBytes)
+$env:DB_USERNAME = "root"
+$env:DB_PASSWORD = "<your MySQL password>"
+Set-Location Backend
+.\mvnw.cmd spring-boot:run
+```
+
 #### 3.5.2 User Login Flow
 
 1. User opens the login page.

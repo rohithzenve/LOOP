@@ -8,5 +8,8 @@ export const ENDPOINTS = {
   AUTH: {
     LOGIN: "/auth/login",
     REGISTER: "/auth/register",
+    REQUEST_PASSWORD_RESET_CODE: "/auth/password-reset/request",
+    VERIFY_PASSWORD_RESET_CODE: "/auth/password-reset/verify",
+    COMPLETE_PASSWORD_RESET: "/auth/password-reset/complete",
   },
 };
