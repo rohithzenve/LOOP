@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check } from "lucide-react";
+import { Check, LogOut } from "lucide-react";
 import { useProfile } from "../../context/ProfileContext";
+import { STORAGE_KEYS } from "../../constants/storage";
 
 export default function ProfileSwitcher() {
   const { profiles, activeProfile, switchProfile } = useProfile();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const containerRef = useRef(null);
 
@@ -34,6 +37,12 @@ export default function ProfileSwitcher() {
   function handleSelect(id) {
     switchProfile(id);
     setOpen(false);
+  }
+
+  function handleSignOut() {
+    localStorage.removeItem(STORAGE_KEYS.TOKEN);
+    setOpen(false);
+    navigate("/login");
   }
 
   function renderProfileItem(profile) {
@@ -92,7 +101,18 @@ export default function ProfileSwitcher() {
             <p className="px-3 pb-1 pt-2 text-xs uppercase tracking-widest text-muted">
               Who's watching?
             </p>
+
             {profiles.map(renderProfileItem)}
+
+            <div className="mt-2 border-t border-line pt-2">
+              <button
+                onClick={handleSignOut}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium text-red-400 hover:bg-line"
+              >
+                <LogOut size={18} />
+                Sign out
+              </button>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
