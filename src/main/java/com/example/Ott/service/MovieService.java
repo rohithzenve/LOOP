@@ -61,4 +61,30 @@ public class MovieService {
         return movieRepository
                 .findKidsMovies(PageRequest.of(0, 300));
     }
+
+    // DYNAMIC CATEGORY FILTER
+    public List<Movie> getMoviesByCategory(String category) {
+
+        String selectedCategory = category.trim().toUpperCase();
+
+        List<String> allowedCategories = List.of(
+                "ALL",
+                "HORROR",
+                "COMEDY",
+                "ACTION",
+                "ROMANCE",
+                "KIDS"
+        );
+
+        if (!allowedCategories.contains(selectedCategory)) {
+            throw new IllegalArgumentException(
+                    "Invalid category: " + category
+            );
+        }
+
+        return movieRepository.findMoviesByCategory(
+                selectedCategory,
+                PageRequest.of(0, 300)
+        );
+    }
 }
