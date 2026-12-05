@@ -7,9 +7,6 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
-// Security rules only for the three personalization modules.
-// TEMPORARY: open to everyone until Tom's login (token) is ready.
-// After that, the user id should come from the token and these URLs must require login.
 @Configuration
 public class PersonalizationSecurityConfig {
 
