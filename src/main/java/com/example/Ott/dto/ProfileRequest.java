@@ -10,4 +10,6 @@ public record ProfileRequest(
         @Size(max = 100)
         String fullName
 
-) {}
+) {
+        
+}

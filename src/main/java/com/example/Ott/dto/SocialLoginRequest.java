@@ -1,7 +1,5 @@
 package com.example.Ott.dto;
 
-
-
 import jakarta.validation.constraints.NotBlank;
 
 public record SocialLoginRequest(
@@ -11,4 +9,7 @@ public record SocialLoginRequest(
 
         String fullName
 
-) {}
+) {
+
+        
+}
