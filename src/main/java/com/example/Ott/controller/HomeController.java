@@ -22,4 +22,10 @@ public class HomeController {
     public List<Movie> getHomeMovies() {
         return movieService.getHomeMovies();
     }
+    @GetMapping("/list")
+    public List<Movie> getMovies(
+            @RequestParam(defaultValue = "ALL") String category) {
+
+        return movieService.getMoviesByCategory(category);
+    }
 }
