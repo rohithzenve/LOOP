@@ -2,7 +2,8 @@ package com.example.Ott.dto;
 
 
 
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 
 public record LoginRequest(
 
@@ -13,4 +14,7 @@ public record LoginRequest(
         @NotBlank
         String password
 
-) {}
+) {
+
+        
+}

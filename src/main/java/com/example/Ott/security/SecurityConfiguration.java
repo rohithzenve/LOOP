@@ -3,10 +3,10 @@ package com.example.Ott.security;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -15,6 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -24,12 +25,6 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfiguration {
 
     private final JwtAuthFilter jwtAuthFilter;
-
-    @Value("${app.oauth.google.client-id:}")
-    private String googleClientId;
-
-    @Value("${app.oauth.apple.client-id:}")
-    private String appleClientId;
 
     public SecurityConfiguration(JwtAuthFilter jwtAuthFilter) {
         this.jwtAuthFilter = jwtAuthFilter;
@@ -48,16 +43,6 @@ public class SecurityConfiguration {
                 )
                 .build();
     }
-
-    @Bean("appleDecoder")
-    public JwtDecoder appleDecoder() {
-        return NimbusJwtDecoder
-                .withJwkSetUri(
-                    "https://appleid.apple.com/auth/keys"
-                )
-                .build();
-    }
-
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
@@ -92,7 +77,6 @@ public class SecurityConfiguration {
 
         http
             .csrf(csrf -> csrf.disable())
-
             .cors(Customizer.withDefaults())
 
             .sessionManagement(session ->
@@ -102,16 +86,24 @@ public class SecurityConfiguration {
             )
 
             .authorizeHttpRequests(auth -> auth
-            		  .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
-            	    .requestMatchers("/error").permitAll()
-            	    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-            	    .requestMatchers("/api/auth/logout").authenticated()
-            	    .requestMatchers("/api/auth/**", "/api/social/**", "/api/password/**").permitAll()
-            	    .anyRequest().authenticated()
-            	)
-            	.exceptionHandling(ex -> ex.authenticationEntryPoint(
-            	    new org.springframework.security.web.authentication.HttpStatusEntryPoint(
-            	        org.springframework.http.HttpStatus.UNAUTHORIZED)))
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                .requestMatchers("/error").permitAll()
+                .requestMatchers("/api/auth/logout").authenticated()
+                .requestMatchers(
+                    "/api/auth/**",
+                    "/api/social/**",
+                    "/api/password/**"
+                ).permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
+                .anyRequest().authenticated()
+            )
+
+            .exceptionHandling(ex ->
+                ex.authenticationEntryPoint(
+                    new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)
+                )
+            )
+
             .addFilterBefore(
                 jwtAuthFilter,
                 UsernamePasswordAuthenticationFilter.class

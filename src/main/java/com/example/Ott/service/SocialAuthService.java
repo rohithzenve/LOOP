@@ -1,9 +1,14 @@
+
 package com.example.Ott.service;
+
+import java.util.List;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,120 +19,173 @@ import com.example.Ott.repository.SocialAccountRepository;
 import com.example.Ott.repository.UserRepository;
 import com.example.Ott.security.JwtService;
 
-import java.util.List;
-import java.util.Set;
-
 @Service
 public class SocialAuthService {
 
     private final UserRepository userRepository;
     private final SocialAccountRepository socialRepository;
     private final JwtService jwtService;
-
     private final JwtDecoder googleDecoder;
-    private final JwtDecoder appleDecoder;
-
     private final String googleClientId;
-    private final String appleClientId;
 
     public SocialAuthService(
             UserRepository userRepository,
             SocialAccountRepository socialRepository,
             JwtService jwtService,
             @Qualifier("googleDecoder") JwtDecoder googleDecoder,
-              @Qualifier("appleDecoder") JwtDecoder appleDecoder,
-             @Value("${app.oauth.google.client-id}") String googleClientId,
-            @Value("${app.oauth.apple.client-id}") String appleClientId) {
+            @Value("${app.oauth.google.client-id:}") String googleClientId) {
 
-          this.userRepository = userRepository;
-         this.socialRepository = socialRepository;
-         this.jwtService = jwtService;
-          this.googleDecoder = googleDecoder;
-         this.appleDecoder = appleDecoder;
+        this.userRepository = userRepository;
+        this.socialRepository = socialRepository;
+        this.jwtService = jwtService;
+        this.googleDecoder = googleDecoder;
         this.googleClientId = googleClientId;
-        this.appleClientId = appleClientId;
     }
 
     @Transactional
     public AuthResponse googleLogin(String idToken, String fullName) {
-        Jwt jwt = decode(googleDecoder, idToken);
-        return processLogin(jwt, "GOOGLE",
-                Set.of("https://accounts.google.com", "accounts.google.com"),
-                googleClientId, fullName);
+
+        if (googleClientId == null || googleClientId.isBlank()) {
+            throw new IllegalStateException(
+                "Google Client ID is not configured"
+            );
+        }
+
+        if (idToken == null || idToken.isBlank()) {
+            throw new IllegalArgumentException(
+                "Google ID token is required"
+            );
+        }
+
+        Jwt jwt;
+
+        try {
+            jwt = googleDecoder.decode(idToken);
+        } catch (JwtException e) {
+            throw new IllegalArgumentException(
+                "Invalid or expired Google ID token"
+            );
+        }
+
+        return processGoogleLogin(jwt, fullName);
     }
-    @Transactional
-    public AuthResponse appleLogin(String idToken, String fullName) {
-        Jwt jwt = decode(appleDecoder, idToken);
-        return processLogin(jwt, "APPLE",
-                Set.of("https://appleid.apple.com"),
-                appleClientId, fullName);
-    }
 
-private Jwt decode(JwtDecoder decoder, String token) {
-    try {
-        return decoder.decode(token);
-    } catch (org.springframework.security.oauth2.jwt.JwtException e) {
-        throw new IllegalArgumentException("Invalid identity token");
-    }
-}
+    private AuthResponse processGoogleLogin(
+            Jwt jwt, String requestName) {
 
-private AuthResponse processLogin(Jwt jwt, String provider,
-        Set<String> issuers, String expectedAudience, String requestName) {
+        // Verify Google issuer
+        String issuer = jwt.getIssuer() != null
+                ? jwt.getIssuer().toString()
+                : null;
 
-    if (expectedAudience == null || expectedAudience.isBlank())
-        throw new IllegalStateException(provider + " client id not configured");
+        Set<String> validIssuers = Set.of(
+            "https://accounts.google.com",
+            "accounts.google.com"
+        );
 
-    String iss = jwt.getIssuer() != null ? jwt.getIssuer().toString()
-            : jwt.getClaimAsString("iss");
-    if (iss == null || !issuers.contains(iss))
-        throw new IllegalArgumentException("Invalid identity provider");
+        if (issuer == null || !validIssuers.contains(issuer)) {
+            throw new IllegalArgumentException(
+                "Invalid Google token issuer"
+            );
+        }
 
-    List<String> aud = jwt.getAudience();
-    if (aud == null || !aud.contains(expectedAudience))
-        throw new IllegalArgumentException("Invalid token audience");
+        // Verify Google client ID / audience
+        List<String> audiences = jwt.getAudience();
 
-    String providerId = jwt.getSubject();
-    if (providerId == null || providerId.isBlank())
-        throw new IllegalArgumentException("Invalid provider account");
+        if (audiences == null ||
+                !audiences.contains(googleClientId)) {
+            throw new IllegalArgumentException(
+                "Invalid Google token audience"
+            );
+        }
 
-    User user;
-    SocialAccount existing = socialRepository
-            .findByProviderAndProviderUserId(provider, providerId).orElse(null);
+        // Google unique user ID
+        String providerId = jwt.getSubject();
 
-    if (existing != null) {
-        user = existing.getUser();
-    } 
-    else {
-        String email = jwt.getClaimAsString("email");
-        Object ev = jwt.getClaims().get("email_verified");
-        boolean verified = Boolean.TRUE.equals(ev) || "true".equalsIgnoreCase(String.valueOf(ev));
+        if (providerId == null || providerId.isBlank()) {
+            throw new IllegalArgumentException(
+                "Invalid Google account"
+            );
+        }
 
-        if (email == null || email.isBlank() || !verified)
-            throw new IllegalArgumentException("Verified email is required");
+        // Check existing social account
+        SocialAccount existing = socialRepository
+                .findByProviderAndProviderUserId(
+                    "GOOGLE", providerId
+                )
+                .orElse(null);
+
+        User user;
+
+        if (existing != null) {
+
+            user = existing.getUser();
+
+        } else {
+
+            // Get Google email
+            String email = jwt.getClaimAsString("email");
+
+            Object emailVerified =
+                    jwt.getClaims().get("email_verified");
+
+            boolean verified =
+                    Boolean.TRUE.equals(emailVerified)
+                    || "true".equalsIgnoreCase(
+                        String.valueOf(emailVerified)
+                    );
+
+            if (email == null || email.isBlank() || !verified) {
+                throw new IllegalArgumentException(
+                    "Verified Google email is required"
+                );
+            }
 
             email = email.trim().toLowerCase();
 
-        user = userRepository.findByEmail(email).orElse(null);
-        if (user == null) {
-            String name = jwt.getClaimAsString("name");
-             if (name == null || name.isBlank()) name = requestName;
-            if (name == null || name.isBlank()) name = email.split("@")[0];
+            // Check existing user
+            user = userRepository.findByEmail(email)
+                    .orElse(null);
 
-            user = new User();
-              user.setFullName(name.trim());
-               user.setEmail(email);
-            user = userRepository.save(user);
+            // Create new user
+            if (user == null) {
+
+                String name = jwt.getClaimAsString("name");
+
+                if (name == null || name.isBlank()) {
+                    name = requestName;
+                }
+
+                if (name == null || name.isBlank()) {
+                    name = email.split("@")[0];
+                }
+
+                user = new User();
+                user.setFullName(name.trim());
+                user.setEmail(email);
+
+                user = userRepository.save(user);
+            }
+
+            // Save Google social account
+            SocialAccount account = new SocialAccount();
+
+            account.setUser(user);
+            account.setProvider("GOOGLE");
+            account.setProviderUserId(providerId);
+
+            socialRepository.save(account);
         }
 
-        SocialAccount account = new SocialAccount();
-          account.setUser(user);
-         account.setProvider(provider);
-           account.setProviderUserId(providerId);
-        socialRepository.save(account);
-    }
+        // Generate application JWT
+        String token = jwtService.generateToken(user);
 
-    return new AuthResponse("Social login successful",
-            jwtService.generateToken(user), user.getId(),
-            user.getFullName(), user.getEmail());
-}
+        return new AuthResponse(
+            "Social login successful",
+            token,
+            user.getId(),
+            user.getFullName(),
+            user.getEmail()
+        );
+    }
 }
