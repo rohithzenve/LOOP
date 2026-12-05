@@ -17,7 +17,6 @@ import java.util.List;
 public class SearchController {
 
     private final SearchService service;
-
     public SearchController(SearchService service) {
         this.service = service;
     }
@@ -42,13 +41,11 @@ public class SearchController {
 
     @GetMapping("/filters")
     public SearchFilters filters() {
-        return service.filters();
-    }
+        return service.filters();  }
 
     @GetMapping("/{id:\\d+}")
     public Movie byId(@PathVariable Integer id) {
-        return service.getById(id);
-    }
+        return service.getById(id);    }
 
     @GetMapping("/start={letter}")
     public SearchResponse startsWith(@PathVariable String letter,
