@@ -1,27 +1,19 @@
 package com.example.Ott.repository;
-
 import com.example.Ott.entity.Watchlist;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
 import java.util.List;
 
 public interface WatchlistRepository extends JpaRepository<Watchlist, Long> {
 
-    // all rows of one user, newest first
     List<Watchlist> findByUserIdOrderByAddedAtDesc(Long userId);
 
-    // is this movie already in this user's watchlist?
     boolean existsByUserIdAndMovieId(Long userId, Long movieId);
 
-    // delete one row; returns how many rows were deleted (0 or 1)
     long deleteByUserIdAndMovieId(Long userId, Long movieId);
 
-    // Copies the full movie from movies_500 into the watchlist table.
-    // Returns 1 if the movie exists and was copied, 0 if there is no such movie.
     @Modifying
     @Query(value = """
             INSERT INTO watchlist
