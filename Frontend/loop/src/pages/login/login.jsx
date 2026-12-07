@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import client from "../../api/client";
-import { ENDPOINTS } from "../../api/endpoints";
+//import client from "../../api/client";
+//import { ENDPOINTS } from "../../api/endpoints";
 import "./login.css";
 
 function App() {
@@ -14,72 +14,50 @@ function App() {
   const [loginSuccessful, setLoginSuccessful] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const handleSubmit = async (event) => {
-    event.preventDefault()
-    setMessage('')
-    setIsSubmitting(true)
+  
+const handleSubmit = (event) => {
+  event.preventDefault();
+  setMessage("");
 
-    try {
-      const { data } = await client.post(ENDPOINTS.AUTH.LOGIN, {
-        email: email.trim(),
-        password,
-      })
-      sessionStorage.setItem('loopAccessToken', data.accessToken)
-      if (rememberMe) {
-        localStorage.setItem('loopRememberedEmail', email.trim())
-      } else {
-        localStorage.removeItem('loopRememberedEmail')
-      }
-      setLoginSuccessful(true)
-    } catch (requestError) {
-      const responseMessage =
-        requestError.response?.data?.message ?? requestError.response?.data?.detail
-      setMessage(
-        responseMessage ||
-          (requestError.response
-            ? 'Sign in failed. Please check your email and password.'
-            : 'Cannot reach the sign-in service. Check that the backend is running.')
-      )
-    } finally {
-      setIsSubmitting(false)
-    }
+  if (!email.trim() || !password.trim()) {
+    setMessage("Please enter your email and password.");
+    return;
   }
+
+  const savedDemoPassword = localStorage.getItem(
+    `loopDemoPassword:${email.trim().toLowerCase()}`,
+  );
+  if (savedDemoPassword && savedDemoPassword !== password) {
+    setMessage("Incorrect email or password.");
+    return;
+  }
+
+  setIsSubmitting(true);
+
+  // Demo-only frontend login
+  if (rememberMe) {
+    localStorage.setItem("loopRememberedEmail", email.trim());
+  } else {
+    localStorage.removeItem("loopRememberedEmail");
+  }
+
+  sessionStorage.setItem("loopDemoLogin", "true");
+
+  setLoginSuccessful(true);
+  setIsSubmitting(false);
+};
+
 
   return (
     <main className="login-page">
-      <section className="brand-panel" aria-label="LOOP streaming">
-        <div className="brand-header">
-          <div className="brand-mark" aria-hidden="true">
-            <span />
-            <span />
-          </div>
-          <span className="brand-name">LOOP</span>
-        </div>
-
-        <div className="brand-copy">
-          <p className="eyebrow">Light, Camera, Streaming</p>
-          <h1>Where stories<br />come alive.</h1>
-          <p className="brand-description">
-            Discover films and shows that move you.
-            <br />Curated for every kind of screen.
-          </p>
-        </div>
-
-        <div className="brand-footer">
-          <span>2026 LOOP Entertainment</span>
-          <div className="footer-links">
-            <a href="#privacy">Privacy</a>
-            <a href="#help">Help</a>
-          </div>
-        </div>
-      </section>
+      
 
       <section className="form-panel">
         <div className="form-wrap">
           <header className="form-header">
             <p>WELCOME BACK</p>
-            <h2>Sign in to LOOP</h2>
-            <span>Continue watching from where you left off.</span>
+            <h2>Sign in</h2>
+            
           </header>
 
           <form onSubmit={handleSubmit}>
@@ -149,17 +127,7 @@ function App() {
               </button>
             </div>
 
-            <label className="remember-row">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(event) => setRememberMe(event.target.checked)}
-              />
-              <span className="custom-checkbox" aria-hidden="true">
-                <svg viewBox="0 0 12 10"><path d="M1 5l3 3 7-7" /></svg>
-              </span>
-              <span>Remember email</span>
-            </label>
+            
 
             <button
               className="sign-in-button"
@@ -187,18 +155,9 @@ function App() {
             </svg>
             Continue with Google
           </button>
-          <button
-            className="google-button"
-            type="button"
-            onClick={() => setMessage('Apple sign-in is not configured yet.')}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="currentColor" d="M16.37 12.23c.02 2.15 1.89 2.87 1.91 2.88-.02.05-.3 1.04-.98 2.06-.59.88-1.2 1.76-2.16 1.78-.94.02-1.25-.57-2.34-.57-1.08 0-1.42.55-2.31.59-.93.04-1.64-.95-2.23-1.82-1.21-1.75-2.14-4.96-.9-7.12.61-1.07 1.69-1.75 2.87-1.77.9-.02 1.74.61 2.3.61.55 0 1.59-.76 2.68-.65.46.02 1.76.19 2.59 1.42-.07.04-1.55.91-1.53 2.59ZM14.61 6.5c.49-.6.82-1.43.73-2.26-.71.03-1.57.47-2.08 1.07-.46.53-.86 1.38-.75 2.19.79.06 1.6-.4 2.1-1Z" />
-            </svg>
-            Continue with Apple
-          </button>
+          
           <p className="signup-prompt">
-            New to LOOP? <Link to="/signin">Create an account</Link>
+            New User? <Link to="/signin">Create an account</Link>
           </p>
         </div>
       </section>
@@ -212,7 +171,7 @@ function App() {
           >
             <h2 id="login-success-title">Login successful</h2>
             <p>You are now signed in to LOOP.</p>
-            <button type="button" onClick={() => navigate('/home', { replace: true })}>
+            <button type="button" onClick={() => navigate('/profile', { replace: true })}>
               OK
             </button>
           </section>

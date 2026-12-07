@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import "./OTPVerification.css";
 
@@ -16,16 +17,30 @@ function OTPVerification({
 
   const handleSubmit = (event) => {
     event.preventDefault();
+
+    if (code.length !== 6) {
+      return;
+    }
+
     onVerify(code);
   };
 
-  const maskedEmail = email.replace(/^(.{1,2})[^@]*(@.*)$/, "$1•••$2");
+  const maskedEmail = email.replace(
+    /^(.{1,2})[^@]*(@.*)$/,
+    "$1•••$2"
+  );
 
   return (
     <div
       className="otp-modal-backdrop"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !isVerifying && !isSending) onClose();
+        if (
+          event.target === event.currentTarget &&
+          !isVerifying &&
+          !isSending
+        ) {
+          onClose();
+        }
       }}
     >
       <section
@@ -53,13 +68,19 @@ function OTPVerification({
         </div>
 
         <p className="otp-eyebrow">EMAIL VERIFICATION</p>
-        <h2 id="otp-title">Check your inbox</h2>
+
+        <h2 id="otp-title">Check your email</h2>
+
         <p id="otp-description" className="otp-description">
-          Enter the 6-digit code sent to <strong>{maskedEmail}</strong>.
+          Enter the 6-digit verification code sent to{" "}
+          <strong>{maskedEmail}</strong>.
         </p>
 
         <form className="otp-form" onSubmit={handleSubmit}>
-          <label htmlFor="verification-code">Verification code</label>
+          <label htmlFor="verification-code">
+            Verification code
+          </label>
+
           <input
             id="verification-code"
             name="code"
@@ -70,19 +91,31 @@ function OTPVerification({
             maxLength={6}
             placeholder="000000"
             value={code}
-            onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
-            aria-describedby={error ? "otp-error" : undefined}
+            onChange={(event) =>
+              setCode(
+                event.target.value.replace(/\D/g, "").slice(0, 6)
+              )
+            }
             required
             disabled={!hasCode || isSending}
             autoFocus={hasCode}
           />
 
-          {error && <p id="otp-error" className="otp-error" role="alert">{error}</p>}
+          {error && (
+            <p className="otp-error" role="alert">
+              {error}
+            </p>
+          )}
 
           <button
             className="otp-verify-button"
             type="submit"
-            disabled={!hasCode || isVerifying || isSending || code.length !== 6}
+            disabled={
+              !hasCode ||
+              isVerifying ||
+              isSending ||
+              code.length !== 6
+            }
           >
             {isVerifying ? "Verifying..." : "Verify OTP"}
           </button>
@@ -95,9 +128,16 @@ function OTPVerification({
             </p>
           ) : (
             <>
-              <span>{hasCode ? "Didn’t receive the code?" : "Need another code?"}</span>
-              <button type="button" onClick={onResend} disabled={isSending}>
-                {isSending ? "Sending..." : hasCode ? "Resend code" : "Send code"}
+              <span>Didn't receive the code?</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setCode("");
+                  onResend();
+                }}
+                disabled={isSending}
+              >
+                {isSending ? "Sending..." : "Resend code"}
               </button>
             </>
           )}

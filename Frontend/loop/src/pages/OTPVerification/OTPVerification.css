@@ -2,8 +2,8 @@
 
 .otp-modal-backdrop {
   @apply fixed inset-0 z-50 flex items-center justify-center px-4 py-8;
-  background: rgba(5, 6, 8, 0.78);
-  backdrop-filter: blur(6px);
+  background: rgba(5, 6, 8, 0.48);
+  backdrop-filter: blur(8px);
 }
 
 .otp-modal {
@@ -11,7 +11,8 @@
   max-width: 430px;
   padding: clamp(1.75rem, 5vw, 2.5rem);
   border-color: rgba(212, 175, 55, 0.24);
-  background: var(--card);
+  background: rgba(17, 18, 21, 0.84);
+  backdrop-filter: blur(2px);
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
   animation: otp-modal-enter 180ms ease-out;
 }

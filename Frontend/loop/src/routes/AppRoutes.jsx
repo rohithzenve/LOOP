@@ -10,6 +10,7 @@ import SigninPage from "../pages/signin/signin.jsx";
 import ForgetPassword from "../pages/ForgetPassword/ForgetPassword.jsx";
 import CreateNewPassword from "../pages/CreateNewPassword/CreateNewPassword.jsx";
 import PasswordChanged from "../pages/PasswordChanged/PasswordChanged.jsx";
+import Profile from "../pages/profile/Profile.jsx";
 
 const placeholderRoutes = [
   { path: "/search", title: "Search" },
@@ -32,6 +33,8 @@ export default function AppRoutes() {
       <Route path="/forgot-password" element={<ForgetPassword />} />
       <Route path="/create-new-password" element={<CreateNewPassword />} />
       <Route path="/password-changed" element={<PasswordChanged />} />
+      <Route path="/profile" element={<Profile />} />
+      <Route path="/" element={<Home />} />
 
       {/* Main application layout */}
       <Route element={<AppLayout />}>
@@ -41,6 +44,11 @@ export default function AppRoutes() {
           path="/browse/:collection"
           element={<BrowsePage />}
         />
+
+        <Route
+  path="/password-changed"
+  element={<PasswordChanged />}
+/>
 
         {placeholderRoutes.map((route) => (
           <Route

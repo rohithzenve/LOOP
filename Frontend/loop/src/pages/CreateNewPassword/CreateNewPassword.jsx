@@ -8,7 +8,7 @@ function CreateNewPassword() {
   const location = useLocation();
   const navigate = useNavigate();
   const email = location.state?.email ?? "";
-  const resetToken = location.state?.resetToken ?? "";
+  const resetToken = location.state?.resetToken;
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -23,24 +23,26 @@ function CreateNewPassword() {
       return;
     }
 
-    setIsSubmitting(true);
     setError("");
+    if (newPassword.length < 8) {
+      setError("Use at least 8 characters for your password.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    setIsSubmitting(true);
     try {
       await client.post(ENDPOINTS.AUTH.COMPLETE_PASSWORD_RESET, {
-        email,
+        email: email.trim(),
         resetToken,
         newPassword,
       });
       navigate("/password-changed", { state: { passwordChanged: true } });
     } catch (requestError) {
-      const responseMessage =
-        requestError.response?.data?.message ?? requestError.response?.data?.detail;
-      setError(
-        responseMessage ||
-          (requestError.response
-            ? "Your password could not be updated. Please try again."
-            : "Cannot reach the password reset service. Please try again later."),
-      );
+      setError(requestError.response?.data?.message || "We couldn't update your password. Please try again.");
     } finally {
       setIsSubmitting(false);
     }

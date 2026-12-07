@@ -2,7 +2,21 @@
 
 .login-page {
   @apply flex min-h-screen w-full text-white;
-  background: var(--bg);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #101115;
+}
+
+.login-page::before {
+  position: absolute;
+  z-index: -1;
+  inset: -12px;
+  content: "";
+  background:
+    linear-gradient(rgba(10, 11, 14, 0.16), rgba(10, 11, 14, 0.28)),
+    url("../../assets/images/back.jpg") center / cover no-repeat;
+  filter: blur(7px);
 }
 
 .brand-panel {
@@ -85,7 +99,8 @@
   @apply flex flex-1 items-center justify-center;
   min-width: 0;
   padding: 3rem clamp(1.5rem, 5vw, 5rem);
-  background: var(--card);
+  background: rgba(17, 18, 21, 0.34);
+  backdrop-filter: blur(1px);
 }
 
 .form-wrap {
