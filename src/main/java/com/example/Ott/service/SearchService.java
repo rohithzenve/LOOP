@@ -1,4 +1,5 @@
 package com.example.Ott.service;
+import com.example.Ott.dto.FuzzyResult;
 import com.example.Ott.dto.SearchFilters;
 import com.example.Ott.dto.SearchResponse;
 import com.example.Ott.entity.Movie;
@@ -144,6 +145,94 @@ public class SearchService {
         }
     }
 
+
+    public List<FuzzyResult> fuzzy(String q, int percent, int size) {
+        String text = normalize(q);
+        if (text.length() < 2) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Type at least 2 characters");
+        }
+        int minPercent = Math.min(Math.max(percent, 1), 100);
+        int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+        int wordCount = text.split(" ").length;
+
+        List<FuzzyResult> found = new ArrayList<>();
+        for (Movie movie : repository.findAllMovies()) {
+            int best = bestSimilarity(text, wordCount, normalize(movie.getTitle()));
+            if (best >= minPercent) {
+                found.add(new FuzzyResult(movie, best));
+            }
+        }
+
+        found.sort(Comparator.comparingInt(FuzzyResult::matchPercent).reversed()
+                .thenComparing((FuzzyResult r) -> lower(r.movie().getTitle())));
+
+        return found.size() > safeSize ? new ArrayList<>(found.subList(0, safeSize)) : found;
+    }
+
+    private int bestSimilarity(String text, int wordCount, String title) {
+        if (title.isEmpty()) {
+            return 0;
+        }
+        int best = similarity(text, title);
+
+        String[] titleWords = title.split(" ");
+        for (int start = 0; start + wordCount <= titleWords.length; start++) {
+            String group = String.join(" ", Arrays.copyOfRange(titleWords, start, start + wordCount));
+            best = Math.max(best, similarity(text, group));
+        }
+        return best;
+    }
+
+    private int similarity(String a, String b) {
+        int longest = Math.max(a.length(), b.length());
+        if (longest == 0) {
+            return 100;
+        }
+        int edits = editDistance(a, b);
+        return (int) Math.round((1.0 - (double) edits / longest) * 100);
+    }
+
+    private int editDistance(String a, String b) {
+        int[] previous = new int[b.length() + 1];
+        int[] current = new int[b.length() + 1];
+
+        for (int j = 0; j <= b.length(); j++) {
+            previous[j] = j;
+        }
+        for (int i = 1; i <= a.length(); i++) {
+            current[0] = i;
+            for (int j = 1; j <= b.length(); j++) {
+                int replaceCost = a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1;
+                int insert = current[j - 1] + 1;
+                int delete = previous[j] + 1;
+                int replace = previous[j - 1] + replaceCost;
+                current[j] = Math.min(Math.min(insert, delete), replace);
+            }
+            int[] swap = previous;
+            previous = current;
+            current = swap;
+        }
+        return previous[b.length()];
+    }
+
+    private String normalize(String text) {
+        if (text == null) {
+            return "";
+        }
+        return text.toLowerCase(Locale.ROOT)
+                .replaceAll("[^\\p{L}\\p{N}\\s]", "")
+                .replaceAll("\\s+", " ")
+                .trim();
+    }
+
+    public List<Movie> latest(String by, int size) {
+        int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+        Pageable pageable = PageRequest.of(0, safeSize);
+        if ("year".equalsIgnoreCase(by)) {
+            return repository.findLatestByYear(pageable);
+        }
+        return repository.findLatestAdded(pageable);
+    }
 
     public Movie getById(Integer id) {
         return repository.findById(id)
