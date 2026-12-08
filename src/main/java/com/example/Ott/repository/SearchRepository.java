@@ -17,6 +17,12 @@ public interface SearchRepository extends Repository<Movie, Integer> {
     @Query("SELECT m FROM Movie m")
     List<Movie> findAllMovies();
 
+    @Query("SELECT m FROM Movie m ORDER BY m.crawledAt DESC, m.id DESC")
+    List<Movie> findLatestAdded(Pageable pageable);
+
+    @Query("SELECT m FROM Movie m ORDER BY m.year DESC, m.id DESC")
+    List<Movie> findLatestByYear(Pageable pageable);
+
 
     @Query("""
         SELECT m FROM Movie m
