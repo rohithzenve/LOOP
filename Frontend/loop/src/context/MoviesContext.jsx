@@ -5,6 +5,8 @@ import { filterForProfile } from "../utils/contentFilter";
 
 export const MoviesContext = createContext(null);
 
+const FALLBACK_PROFILE = { id: "none", name: "", age: 18, isKids: false };
+
 export function MoviesProvider({ children }) {
   const { activeProfile } = useProfile();
   const [allMovies, setAllMovies] = useState([]);
@@ -38,7 +40,12 @@ export function MoviesProvider({ children }) {
     };
   }, []);
 
-  const filteredMovies = filterForProfile(allMovies, activeProfile);
+  let profileForFilter = FALLBACK_PROFILE;
+  if (activeProfile) {
+    profileForFilter = activeProfile;
+  }
+
+  const filteredMovies = filterForProfile(allMovies, profileForFilter);
 
   const value = {
     movies: filteredMovies,

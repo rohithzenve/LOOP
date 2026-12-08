@@ -2,7 +2,6 @@ import {
   Home,
   Search,
   Film,
-  Tv,
   MonitorPlay,
   LayoutGrid,
   Bookmark,
@@ -25,7 +24,6 @@ const series = {
   path: "/series",
   icon: MonitorPlay,
 };
-const shows = { key: "shows", label: "TV Shows", path: "/shows", icon: Tv };
 const categories = {
   key: "categories",
   label: "Categories",
@@ -52,7 +50,7 @@ const kidsShows = {
 };
 
 export const NAV_ITEMS = {
-  [ROLES.ADULT]: [home, search, movies, series, shows, categories, watchlist],
-  [ROLES.TEEN]: [home, search, movies, series, shows, categories, watchlist],
+  [ROLES.ADULT]: [home, search, movies, series, categories, watchlist],
+  [ROLES.TEEN]: [home, search, movies, series, categories, watchlist],
   [ROLES.KIDS]: [home, search, cartoons, kidsShows, watchlist],
 };

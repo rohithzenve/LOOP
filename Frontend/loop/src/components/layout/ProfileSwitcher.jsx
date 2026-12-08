@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, LogOut } from "lucide-react";
+import { Check, LayoutDashboard, LogOut, User } from "lucide-react";
 import { useProfile } from "../../context/ProfileContext";
 import { STORAGE_KEYS } from "../../constants/storage";
 
@@ -39,6 +39,11 @@ export default function ProfileSwitcher() {
     setOpen(false);
   }
 
+  function handleMySpace() {
+    setOpen(false);
+    navigate("/my-space");
+  }
+
   function handleSignOut() {
     localStorage.removeItem(STORAGE_KEYS.TOKEN);
     setOpen(false);
@@ -46,7 +51,7 @@ export default function ProfileSwitcher() {
   }
 
   function renderProfileItem(profile) {
-    const isCurrent = profile.id === activeProfile.id;
+    const isCurrent = activeProfile && profile.id === activeProfile.id;
 
     let ageLabel = "Age " + profile.age;
     if (profile.isKids) {
@@ -77,16 +82,30 @@ export default function ProfileSwitcher() {
     );
   }
 
+  let triggerContent = <User size={20} />;
+  if (activeProfile) {
+    triggerContent = activeProfile.name[0];
+  }
+
+  let profileList = null;
+  if (profiles.length > 0) {
+    profileList = (
+      <div className="mb-2 border-b border-line pb-2">
+        {profiles.map(renderProfileItem)}
+      </div>
+    );
+  }
+
   return (
     <div ref={containerRef} className="relative ml-1">
       <motion.button
         onClick={toggleDropdown}
         whileHover={{ y: -5 }}
         whileTap={{ scale: 0.9 }}
-        aria-label="Switch profile"
+        aria-label="Open profile menu"
         className="grid h-10 w-10 place-items-center rounded-full bg-primary text-sm font-bold text-background"
       >
-        {activeProfile.name[0]}
+        {triggerContent}
       </motion.button>
 
       <AnimatePresence>
@@ -98,21 +117,23 @@ export default function ProfileSwitcher() {
             transition={{ duration: 0.15 }}
             className="absolute bottom-full right-0 mb-4 w-56 rounded-2xl border border-line bg-card p-2 shadow-2xl shadow-black/50"
           >
-            <p className="px-3 pb-1 pt-2 text-xs uppercase tracking-widest text-muted">
-              Who's watching?
-            </p>
+            {profileList}
 
-            {profiles.map(renderProfileItem)}
+            <button
+              onClick={handleMySpace}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium text-foreground hover:bg-line"
+            >
+              <LayoutDashboard size={18} />
+              My Space
+            </button>
 
-            <div className="mt-2 border-t border-line pt-2">
-              <button
-                onClick={handleSignOut}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium text-red-400 hover:bg-line"
-              >
-                <LogOut size={18} />
-                Sign out
-              </button>
-            </div>
+            <button
+              onClick={handleSignOut}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium text-red-400 hover:bg-line"
+            >
+              <LogOut size={18} />
+              Sign out
+            </button>
           </motion.div>
         )}
       </AnimatePresence>

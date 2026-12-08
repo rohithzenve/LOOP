@@ -1,15 +1,9 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { STORAGE_KEYS } from "../constants/storage";
-import { getRoleForProfile } from "../constants/roles";
+import { ROLES, getRoleForProfile } from "../constants/roles";
 import { NAV_ITEMS } from "../constants/navigation";
 
 const ProfileContext = createContext(null);
-
-const defaultProfiles = [
-  { id: "p1", name: "Chandrasoodan", age: 25, isKids: false },
-  { id: "p2", name: "Teen", age: 15, isKids: false },
-  { id: "p3", name: "Kids", age: 8, isKids: true },
-];
 
 function readStorage(key, fallback) {
   try {
@@ -24,11 +18,11 @@ function readStorage(key, fallback) {
 }
 
 function getInitialProfiles() {
-  return readStorage(STORAGE_KEYS.PROFILES, defaultProfiles);
+  return readStorage(STORAGE_KEYS.PROFILES, []);
 }
 
 function getInitialActiveId() {
-  return readStorage(STORAGE_KEYS.ACTIVE_PROFILE, "p1");
+  return readStorage(STORAGE_KEYS.ACTIVE_PROFILE, null);
 }
 
 export function ProfileProvider({ children }) {
@@ -43,7 +37,11 @@ export function ProfileProvider({ children }) {
     localStorage.setItem(STORAGE_KEYS.ACTIVE_PROFILE, JSON.stringify(activeId));
   }, [activeId]);
 
-  let activeProfile = profiles[0];
+  let activeProfile = null;
+  if (profiles.length > 0) {
+    activeProfile = profiles[0];
+  }
+
   for (let i = 0; i < profiles.length; i++) {
     if (profiles[i].id === activeId) {
       activeProfile = profiles[i];
@@ -51,11 +49,50 @@ export function ProfileProvider({ children }) {
     }
   }
 
-  const role = getRoleForProfile(activeProfile);
+  let role = ROLES.ADULT;
+  if (activeProfile) {
+    role = getRoleForProfile(activeProfile);
+  }
+
   const navItems = NAV_ITEMS[role];
 
   function switchProfile(id) {
     setActiveId(id);
+  }
+
+  function addProfile(data) {
+    const newProfile = {
+      id: "p" + Date.now(),
+      name: data.name,
+      age: data.age,
+      isKids: data.isKids,
+    };
+
+    setProfiles(profiles.concat([newProfile]));
+
+    if (!activeProfile) {
+      setActiveId(newProfile.id);
+    }
+  }
+
+  function deleteProfile(id) {
+    const remaining = [];
+
+    for (let i = 0; i < profiles.length; i++) {
+      if (profiles[i].id !== id) {
+        remaining.push(profiles[i]);
+      }
+    }
+
+    setProfiles(remaining);
+
+    if (activeProfile && activeProfile.id === id) {
+      if (remaining.length > 0) {
+        setActiveId(remaining[0].id);
+      } else {
+        setActiveId(null);
+      }
+    }
   }
 
   const value = {
@@ -65,6 +102,8 @@ export function ProfileProvider({ children }) {
     role: role,
     navItems: navItems,
     switchProfile: switchProfile,
+    addProfile: addProfile,
+    deleteProfile: deleteProfile,
   };
 
   return (

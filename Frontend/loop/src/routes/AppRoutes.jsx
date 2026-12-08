@@ -4,8 +4,9 @@ import HomePage from '../pages/HomePage'
 import BrowsePage from '../pages/BrowsePage'
 import MoviesPage from '../pages/MoviesPage'
 import SeriesPage from '../pages/SeriesPage'
-import ShowsPage from '../pages/ShowsPage'
 import CategoriesPage from '../pages/CategoriesPage'
+import CategoryListPage from '../pages/CategoryListPage'
+import CategoryMoviesPage from '../pages/CategoryMoviesPage'
 import PlaceholderPage from '../pages/PlaceholderPage'
 
 const placeholderRoutes = [
@@ -24,8 +25,12 @@ export default function AppRoutes() {
         <Route path="browse/:collection" element={<BrowsePage />} />
         <Route path="movies" element={<MoviesPage />} />
         <Route path="series" element={<SeriesPage />} />
-        <Route path="shows" element={<ShowsPage />} />
         <Route path="categories" element={<CategoriesPage />} />
+        <Route path="categories/:kind" element={<CategoryListPage />} />
+        <Route
+          path="categories/:kind/:name"
+          element={<CategoryMoviesPage />}
+        />
         {placeholderRoutes.map((route) => (
           <Route
             key={route.path}

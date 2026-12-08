@@ -207,6 +207,18 @@ function splitKey(key) {
   };
 }
 
+function withoutShows(movies) {
+  const result = [];
+
+  for (let i = 0; i < movies.length; i++) {
+    if (movies[i].type !== "show") {
+      result.push(movies[i]);
+    }
+  }
+
+  return result;
+}
+
 export function getCollection(key, movies) {
   const parsed = splitKey(key);
   const type = parsed.type;
@@ -258,6 +270,20 @@ export function getCollection(key, movies) {
 
   if (name === "serials") {
     return { title: "Popular Serials", movies: getSerials(pool) };
+  }
+
+  if (name === "languages") {
+    return {
+      title: "Popular Languages",
+      movies: getTopRated(withoutShows(pool)),
+    };
+  }
+
+  if (name === "genres") {
+    return {
+      title: "Popular Genres",
+      movies: getTopRated(withoutShows(pool)),
+    };
   }
 
   if (name.startsWith("channel-")) {

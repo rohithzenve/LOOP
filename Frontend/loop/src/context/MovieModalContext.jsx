@@ -7,6 +7,11 @@ export function MovieModalProvider({ children }) {
   const { activeProfile } = useProfile();
   const [selectedMovie, setSelectedMovie] = useState(null);
 
+  let profileId = null;
+  if (activeProfile) {
+    profileId = activeProfile.id;
+  }
+
   function openMovie(movie) {
     setSelectedMovie(movie);
   }
@@ -17,7 +22,7 @@ export function MovieModalProvider({ children }) {
 
   useEffect(() => {
     setSelectedMovie(null);
-  }, [activeProfile.id]);
+  }, [profileId]);
 
   const value = {
     selectedMovie: selectedMovie,

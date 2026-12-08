@@ -19,14 +19,18 @@ function readLists() {
 export function WatchlistProvider({ children }) {
   const { activeProfile } = useProfile();
   const [lists, setLists] = useState(readLists);
+
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.WATCHLIST, JSON.stringify(lists));
   }, [lists]);
 
-  const profileId = activeProfile.id;
+  let profileId = null;
+  if (activeProfile) {
+    profileId = activeProfile.id;
+  }
 
   let ids = [];
-  if (lists[profileId]) {
+  if (profileId && lists[profileId]) {
     ids = lists[profileId];
   }
 
@@ -35,6 +39,10 @@ export function WatchlistProvider({ children }) {
   }
 
   function toggle(movieId) {
+    if (!profileId) {
+      return;
+    }
+
     const updatedIds = [];
 
     if (ids.includes(movieId)) {
