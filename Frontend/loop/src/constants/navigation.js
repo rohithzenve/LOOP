@@ -54,5 +54,5 @@ const kidsShows = {
 export const NAV_ITEMS = {
   [ROLES.ADULT]: [home, search, movies, series, shows, categories, watchlist],
   [ROLES.TEEN]: [home, search, movies, series, shows, categories, watchlist],
-  [ROLES.KIDS]: [home, search, cartoons, kidsShows, watchlist],
+  [ROLES.KIDZ]: [home, search, cartoons, kidsShows, watchlist],
 };

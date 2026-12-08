@@ -60,7 +60,7 @@ export default function ProfileSwitcher() {
                     {profile.name}
                   </span>
                   <span className="block text-xs text-muted">
-                    {profile.isKids ? "Kids" : `Age ${profile.age}`}
+                    {profile.isKidz ? "Kidz" : `Age ${profile.age}`}
                   </span>
                 </span>
                 {profile.id === activeProfile.id && (

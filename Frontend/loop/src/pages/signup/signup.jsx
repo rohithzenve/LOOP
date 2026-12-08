@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import client from "../../api/client";
 import { ENDPOINTS } from "../../api/endpoints";
-import "./signin.css";
+import "./signup.css";
 
 const initialForm = {
   fullName: "",

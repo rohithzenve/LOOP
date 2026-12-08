@@ -8,7 +8,7 @@ const ProfileContext = createContext(null);
 const defaultProfiles = [
   { id: "p1", name: "Teena", age: 25, isKids: false },
   { id: "p2", name: "Teen", age: 15, isKids: false },
-  { id: "p3", name: "Kids", age: 8, isKids: true },
+  { id: "p3", name: "Kidz", age: 8, isKids: true },
 ];
 
 const readStorage = (key, fallback) => {
@@ -23,7 +23,7 @@ const readStorage = (key, fallback) => {
 export function ProfileProvider({ children }) {
   const [profiles, setProfiles] = useState(() =>
     readStorage(STORAGE_KEYS.PROFILES, defaultProfiles).map((profile) =>
-      profile.name === "Chandrasoodan" ? { ...profile, name: "Teena" } : profile,
+      profile.name === "Sandra" ? { ...profile, name: "Teena" } : profile,
     ),
   );
   const [activeId, setActiveId] = useState(() =>

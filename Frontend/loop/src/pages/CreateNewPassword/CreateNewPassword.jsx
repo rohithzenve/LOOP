@@ -18,11 +18,6 @@ function CreateNewPassword() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (newPassword !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
-
     setError("");
     if (newPassword.length < 8) {
       setError("Use at least 8 characters for your password.");
