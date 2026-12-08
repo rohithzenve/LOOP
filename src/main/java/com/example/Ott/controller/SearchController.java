@@ -1,4 +1,5 @@
 package com.example.Ott.controller;
+import com.example.Ott.dto.FuzzyResult;
 import com.example.Ott.dto.SearchFilters;
 import com.example.Ott.dto.SearchResponse;
 import com.example.Ott.entity.Movie;
@@ -9,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
 import java.util.List;
 
 @RestController
@@ -17,6 +19,7 @@ import java.util.List;
 public class SearchController {
 
     private final SearchService service;
+
     public SearchController(SearchService service) {
         this.service = service;
     }
@@ -41,11 +44,26 @@ public class SearchController {
 
     @GetMapping("/filters")
     public SearchFilters filters() {
-        return service.filters();  }
+        return service.filters();
+    }
+
+    @GetMapping("/fuzzy")
+    public List<FuzzyResult> fuzzy(@RequestParam String q,
+                                   @RequestParam(defaultValue = "70") int percent,
+                                   @RequestParam(defaultValue = "20") int size) {
+        return service.fuzzy(q, percent, size);
+    }
+
+    @GetMapping("/latest")
+    public List<Movie> latest(@RequestParam(defaultValue = "added") String by,
+                              @RequestParam(defaultValue = "10") int size) {
+        return service.latest(by, size);
+    }
 
     @GetMapping("/{id:\\d+}")
     public Movie byId(@PathVariable Integer id) {
-        return service.getById(id);    }
+        return service.getById(id);
+    }
 
     @GetMapping("/start={letter}")
     public SearchResponse startsWith(@PathVariable String letter,
