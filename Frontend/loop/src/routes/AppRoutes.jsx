@@ -1,6 +1,9 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from '../components/layout/AppLayout'
 import HomePage from '../pages/HomePage'
+import LoginPage from '../pages/LoginPage'
+import RegisterPage from '../pages/RegisterPage'
+import ForgotPasswordPage from '../pages/ForgotPasswordPage'
 import BrowsePage from '../pages/BrowsePage'
 import MoviesPage from '../pages/MoviesPage'
 import SeriesPage from '../pages/SeriesPage'
@@ -19,9 +22,17 @@ const placeholderRoutes = [
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route path="login" element={<PlaceholderPage title="Login" />} />
+      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="login" element={<LoginPage />} />
+      <Route path="register" element={<RegisterPage />} />
+      <Route path="forgot-password" element={<ForgotPasswordPage />} />
+      <Route
+        path="my-space"
+        element={<PlaceholderPage title="Select Profile" />}
+      />
+
       <Route element={<AppLayout />}>
-        <Route index element={<HomePage />} />
+        <Route path="home" element={<HomePage />} />
         <Route path="browse/:collection" element={<BrowsePage />} />
         <Route path="movies" element={<MoviesPage />} />
         <Route path="series" element={<SeriesPage />} />
